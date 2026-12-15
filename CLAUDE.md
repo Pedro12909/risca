@@ -49,6 +49,7 @@ Out of scope for now: labels, filters, priorities, subtasks, attachments, notes,
 - Static hosting on AWS Amplify Hosting, `vite-plugin-pwa` service worker, strict CSP (ADR-009).
 - Vitest + fast-check for the domain, fake-indexeddb for storage, Playwright on Chromium, Firefox and WebKit, axe-core for accessibility, CI on GitHub Actions (ADR-010).
 - Temporal with `temporal-polyfill`, `Intl` formatting, Paraglide JS for strings, plain CSS with custom properties, Figtree self-hosted (ADR-011).
+- TypeScript 7 (the native compiler), oxlint with type-aware rules (`oxlint-tsgolint`) and Prettier, agreed with the maintainer; not an ADR. ESLint was dropped because typescript-eslint does not support TypeScript 7. Markdown is excluded from Prettier.
 
 Layering: UI dispatches operations and renders live queries; the domain layer is plain TypeScript with no React, Dexie or browser globals, and owns every rule; storage sits behind the repository. Date and clock logic are pure functions with an injected clock, and are the most heavily tested code. Every Dexie schema change is a versioned migration with a test.
 
@@ -62,7 +63,7 @@ Layering: UI dispatches operations and renders live queries; the domain layer is
 
 ## Repository state
 
-The current `package.json`, `tsconfig.json` and `src/index.ts` are a placeholder from the initial commit (a CommonJS `tsc` setup). Replace them with the Vite + React setup from the ADRs when building starts.
+Vite + React 19 scaffold with strict TypeScript, Vitest, oxlint, Prettier and a CI workflow. Code goes in `src/domain`, `src/storage` and `src/ui`; oxlint enforces the layering imports (`.oxlintrc.json`). Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` (CI runs the same).
 
 ## License
 
