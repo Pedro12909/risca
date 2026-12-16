@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Button } from 'react-aria-components';
-import type { Item, ListColumn } from '../domain/columns';
+import type { ListColumn } from '../domain/columns';
 import type { Id } from '../domain/ids';
 import { m } from '../paraglide/messages.js';
 import { readBooleanPreference, writeBooleanPreference } from '../platform/preferences';
@@ -10,16 +10,13 @@ import { ListColumnView } from './ListColumnView';
 
 interface ShelfProps {
   readonly lists: readonly ListColumn[];
-  readonly renderRow?: (
-    column: ListColumn,
-  ) => ((item: Item, index: number) => ReactNode) | undefined;
 }
 
 /**
  * The lists shelf under the week (FR-20 to FR-25): one row of lists that
  * scrolls sideways, folded away with the "Lists" toggle, which is remembered.
  */
-export function Shelf({ lists, renderRow }: ShelfProps) {
+export function Shelf({ lists }: ShelfProps) {
   const { planner, perform } = useApp();
   const [open, setOpen] = useState(() => readBooleanPreference('shelfOpen', true));
   const [renamingId, setRenamingId] = useState<Id | null>(null);
@@ -59,7 +56,6 @@ export function Shelf({ lists, renderRow }: ShelfProps) {
               count={lists.length}
               startRenaming={column.list.id === renamingId}
               onRenamed={() => setRenamingId(null)}
-              renderRow={renderRow?.(column)}
             />
           ))}
         </div>

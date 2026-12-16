@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from 'react';
-import type { DayColumn, Item } from '../domain/columns';
+import { useId } from 'react';
+import type { DayColumn } from '../domain/columns';
 import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
 import { formatDayNumber, formatFullDate, formatWeekday } from './format';
@@ -7,11 +7,10 @@ import { TodoColumn } from './TodoColumn';
 
 interface DayColumnViewProps {
   readonly column: DayColumn;
-  readonly renderRow?: (item: Item, index: number) => ReactNode;
 }
 
 /** One day: its date header, with today highlighted (FR-4), then its todos. */
-export function DayColumnView({ column, renderRow }: DayColumnViewProps) {
+export function DayColumnView({ column }: DayColumnViewProps) {
   const { today } = useApp();
   const headingId = useId();
   const isToday = column.date === today;
@@ -29,12 +28,7 @@ export function DayColumnView({ column, renderRow }: DayColumnViewProps) {
           {formatWeekday(column.date)}
         </span>
       </h2>
-      <TodoColumn
-        place={{ kind: 'day', date: column.date }}
-        items={column.items}
-        name={name}
-        renderRow={renderRow}
-      />
+      <TodoColumn place={{ kind: 'day', date: column.date }} items={column.items} name={name} />
     </section>
   );
 }

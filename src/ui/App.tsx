@@ -14,6 +14,7 @@ import { resolveSettings } from '../domain/settings';
 import { m } from '../paraglide/messages.js';
 import { AppContext, describe, type AppContextValue, type ScopeQuestion } from './context';
 import { RepeatDialog, ScopeDialog, SettingsDialog, ShortcutsDialog } from './dialogs';
+import { DragLayer } from './DragLayer';
 import { formatRange } from './format';
 import { Header } from './Header';
 import { useMediaQuery, useToday, useWindowWidth } from './hooks';
@@ -232,14 +233,16 @@ export function App({ planner, repository }: AppProps) {
           onOpenSettings={() => setDialog({ kind: 'settings' })}
           onOpenShortcuts={() => setDialog({ kind: 'shortcuts' })}
         />
-        {isPhone ? (
-          <PhoneLayout date={start} column={dayColumns?.[0]} lists={lists} onMove={moveWindow} />
-        ) : (
-          <WideLayout
-            days={dayColumns ?? days.map((date) => ({ date, items: [] }))}
-            lists={lists}
-          />
-        )}
+        <DragLayer onEdge={moveWindow}>
+          {isPhone ? (
+            <PhoneLayout date={start} column={dayColumns?.[0]} lists={lists} onMove={moveWindow} />
+          ) : (
+            <WideLayout
+              days={dayColumns ?? days.map((date) => ({ date, items: [] }))}
+              lists={lists}
+            />
+          )}
+        </DragLayer>
       </div>
 
       {dialog?.kind === 'scope' && (

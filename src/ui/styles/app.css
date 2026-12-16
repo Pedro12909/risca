@@ -208,6 +208,36 @@ button {
   color: var(--ink);
 }
 
+.column-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Where a dragged todo will land (FR-40). */
+.drop-line {
+  height: 2px;
+  margin: -1px 0 -1px 32px;
+  background: var(--ink);
+  border-radius: 1px;
+  list-style: none;
+}
+
+.drag-overlay {
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 22%, transparent);
+  transform: rotate(-1.5deg) scale(1.02);
+  max-width: 260px;
+  cursor: grabbing;
+}
+
+.list-header[data-dragging] {
+  opacity: 0.4;
+}
+
 /* Empty space below the last todo also opens a new todo (FR-12). */
 .column-fill {
   flex: 1;

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import {
   Button,
   Menu,
@@ -8,9 +8,10 @@ import {
   Separator,
   type Key,
 } from 'react-aria-components';
-import type { Item, ListColumn } from '../domain/columns';
+import type { ListColumn } from '../domain/columns';
 import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
+import { useListDrag } from './drag';
 import { Icon } from './icons';
 import { TodoColumn } from './TodoColumn';
 import { TodoInput } from './TodoInput';
@@ -22,8 +23,6 @@ interface ListColumnViewProps {
   /** Starts with the name in edit mode, for a list just made (FR-23). */
   readonly startRenaming?: boolean;
   readonly onRenamed?: () => void;
-  readonly renderRow?: (item: Item, index: number) => ReactNode;
-  readonly headerProps?: React.HTMLAttributes<HTMLDivElement>;
 }
 
 /** One list on the shelf: its name, its menu, then its todos (FR-24, FR-25). */
@@ -33,13 +32,12 @@ export function ListColumnView({
   count,
   startRenaming = false,
   onRenamed,
-  renderRow,
-  headerProps,
 }: ListColumnViewProps) {
   const { planner, perform } = useApp();
   const { list } = column;
   const headingId = useId();
   const [renaming, setRenaming] = useState(startRenaming);
+  const dragProps = useListDrag(column, index);
 
   const rename = (name: string) => {
     if (name.trim() === '' || name.trim() === list.name) return;
@@ -63,7 +61,7 @@ export function ListColumnView({
 
   return (
     <section className="column" aria-labelledby={headingId}>
-      <div className="list-header" {...headerProps}>
+      <div className="list-header" {...(renaming ? {} : dragProps)}>
         {renaming ? (
           <TodoInput
             mode="edit"
@@ -106,12 +104,7 @@ export function ListColumnView({
           </Popover>
         </MenuTrigger>
       </div>
-      <TodoColumn
-        place={{ kind: 'list', listId: list.id }}
-        items={column.items}
-        name={list.name}
-        renderRow={renderRow}
-      />
+      <TodoColumn place={{ kind: 'list', listId: list.id }} items={column.items} name={list.name} />
     </section>
   );
 }
