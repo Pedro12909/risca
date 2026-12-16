@@ -4,7 +4,7 @@ import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
 import { isDropLineAt, useColumnDrop, useDragState } from './drag';
 import { placeKey } from './placeKey';
-import { TodoInput } from './TodoInput';
+import { TodoInput, type InputExit } from './TodoInput';
 import { TodoRow } from './TodoRow';
 
 interface TodoColumnProps {
@@ -28,15 +28,24 @@ const MIN_ROWS = { day: 10, list: 6 } as const;
  * screen-reader way.
  */
 export function TodoColumn({ place, items, name, addLabel }: TodoColumnProps) {
-  const { planner, perform, adding, setAdding } = useApp();
+  const { planner, perform, cursor, setCursor, moveCursorToColumn } = useApp();
   const { target } = useDragState();
   const dropRef = useColumnDrop(place, items.length);
   const key = placeKey(place);
-  const isAdding = adding === key;
+  const isAdding = cursor?.column === key && cursor.item === null;
+  const startAdding = () => setCursor({ column: key, item: null });
   const emptyRows = Math.max(0, MIN_ROWS[place.kind] - items.length - (isAdding ? 1 : 0));
 
   const add = (text: string) =>
     perform({ action: 'addTodo', text: text.trim() }, () => planner.addTodo(place, text));
+
+  /** Saves what was typed, then puts the cursor where the key asked for. */
+  const onExit = (text: string, exit: InputExit) => {
+    if (exit !== 'escape' && text.trim() !== '') void add(text);
+    if (exit === 'next' || exit === 'previous') moveCursorToColumn(place, exit === 'next' ? 1 : -1);
+    else if (exit !== 'enter' || text.trim() === '') setCursor(null);
+    // Enter with text keeps the cursor on the next row of this column.
+  };
 
   return (
     <div className="column-body" ref={dropRef}>
@@ -48,6 +57,7 @@ export function TodoColumn({ place, items, name, addLabel }: TodoColumnProps) {
             place={place}
             index={index}
             count={items.length}
+            nextKey={items[index + 1]?.key ?? null}
             dropLineAbove={isDropLineAt(target, place, index)}
           />
         ))}
@@ -57,15 +67,10 @@ export function TodoColumn({ place, items, name, addLabel }: TodoColumnProps) {
       </ul>
       {isAdding && (
         <div className="todo-row-input">
-          <TodoInput
-            mode="add"
-            label={m.add_todo_to({ column: name })}
-            onSave={(text) => void add(text)}
-            onClose={() => setAdding(null)}
-          />
+          <TodoInput mode="add" label={m.add_todo_to({ column: name })} onExit={onExit} />
         </div>
       )}
-      <div className="empty-rows" aria-hidden="true" onClick={() => setAdding(key)}>
+      <div className="empty-rows" aria-hidden="true" onClick={startAdding}>
         {Array.from({ length: emptyRows }, (_, row) => (
           <div key={row} className="empty-row" />
         ))}
@@ -75,7 +80,7 @@ export function TodoColumn({ place, items, name, addLabel }: TodoColumnProps) {
           type="button"
           className="add-button"
           aria-label={m.add_todo_to({ column: name })}
-          onClick={() => setAdding(key)}
+          onClick={startAdding}
         >
           {addLabel ?? m.add_todo()}
         </button>

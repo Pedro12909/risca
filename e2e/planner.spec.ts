@@ -69,6 +69,50 @@ test('clicking an empty ruled row starts a todo on the first free row (FR-12)', 
   await expectTodos(page, /Friday/, ['From an empty row']);
 });
 
+test('Enter moves down a row and Tab moves to the next day', async ({ page }) => {
+  await addTodo(page, /^Today/, 'Alpha');
+  await addTodo(page, /^Today/, 'Bravo');
+
+  // Editing Alpha, Enter goes into Bravo, then to a new row after it.
+  await page.getByRole('button', { name: 'Alpha', exact: true }).click();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Todo text' })).toHaveValue('Bravo');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('textbox', { name: /^Add a todo to Today/ })).toBeFocused();
+
+  // Tab saves and moves to the next day; Shift+Tab comes back.
+  await page.keyboard.type('Charlie');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', { name: /^Add a todo to Thursday/ })).toBeFocused();
+  await page.keyboard.type('Delta');
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('textbox', { name: /^Add a todo to Today/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  await expectTodos(page, /^Today/, ['Alpha', 'Bravo', 'Charlie']);
+  await expectTodos(page, /Thursday/, ['Delta']);
+});
+
+test('Tab from the last visible day moves the window', async ({ page }) => {
+  await column(page, /Tuesday, 22 December/)
+    .getByRole('button', { name: /^Add a todo to/ })
+    .click();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('textbox', { name: /^Add a todo to Wednesday, 23 December/ }),
+  ).toBeFocused();
+});
+
+test('focus never draws a box', async ({ page }) => {
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  const outline = await page.evaluate(() => {
+    const focused = document.activeElement;
+    return focused === null ? 'none' : getComputedStyle(focused).outlineStyle;
+  });
+  expect(outline).toBe('none');
+});
+
 test('limits a todo to 140 characters and shows a counter near the limit (FR-10)', async ({
   page,
 }) => {

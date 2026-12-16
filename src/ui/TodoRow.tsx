@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -19,7 +18,8 @@ import { useApp } from './context';
 import { useTodoDrag } from './drag';
 import { useRowSwipe } from './swipe';
 import { Icon } from './icons';
-import { TodoInput } from './TodoInput';
+import { placeKey } from './placeKey';
+import { TodoInput, type InputExit } from './TodoInput';
 
 interface TodoRowProps {
   readonly item: Item;
@@ -29,13 +29,24 @@ interface TodoRowProps {
   readonly count: number;
   /** Shows the line where a dragged todo will land, above this row. */
   readonly dropLineAbove?: boolean;
+  /** The item below, where Enter moves the cursor; null if this is the last. */
+  readonly nextKey?: string | null;
 }
 
 /** One todo: checkbox, text that edits inline, and its actions menu. */
-export function TodoRow({ item, place, index, count, dropLineAbove = false }: TodoRowProps) {
+export function TodoRow({
+  item,
+  place,
+  index,
+  count,
+  dropLineAbove = false,
+  nextKey = null,
+}: TodoRowProps) {
   const app = useApp();
-  const { planner, perform, askScope, today, lists } = app;
-  const [editing, setEditing] = useState(false);
+  const { planner, perform, askScope, today, lists, cursor, setCursor, moveCursorToColumn } = app;
+  const column = placeKey(place);
+  const editing = cursor?.column === column && cursor.item === item.key;
+  const setEditing = (on: boolean) => setCursor(on ? { column, item: item.key } : null);
   const dragProps = useTodoDrag(item, place, index, editing);
 
   // Touch: swipe right to complete, left to push to the next day (FR-43).
@@ -78,6 +89,22 @@ export function TodoRow({ item, place, index, count, dropLineAbove = false }: To
     const scope = recurring ? await askScope('edit') : 'one';
     if (scope === null) return;
     await perform({ action: 'editTodo', text }, () => planner.editText(item.ref, text, scope));
+  };
+
+  /** Saves the edit, then puts the cursor where the key asked for. */
+  const onExit = (text: string, exit: InputExit) => {
+    if (exit === 'escape') return setCursor(null);
+    void saveText(text);
+    if (exit === 'next' || exit === 'previous') {
+      moveCursorToColumn(place, exit === 'next' ? 1 : -1);
+    } else if (exit === 'enter' && !recurring && text.trim() !== '') {
+      // Enter moves down a row: into the next todo, or a new one after the last.
+      setCursor({ column, item: nextKey });
+    } else {
+      // A repeating todo may ask which occurrences to change, so the
+      // cursor stays put rather than racing that question.
+      setCursor(null);
+    }
   };
 
   const moveTo = (target: TodoPlace) =>
@@ -126,8 +153,7 @@ export function TodoRow({ item, place, index, count, dropLineAbove = false }: To
           mode="edit"
           label={m.todo_input_label()}
           initialText={item.text}
-          onSave={(text) => void saveText(text)}
-          onClose={() => setEditing(false)}
+          onExit={onExit}
         />
       </li>
     );

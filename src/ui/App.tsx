@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadDays, loadLists, type Item } from '../domain/columns';
+import { loadDays, loadLists, type Item, type ListColumn } from '../domain/columns';
 import { addDays, dayRange, daysBetween } from '../domain/localDate';
 import type { Planner, RecurringScope } from '../domain/planner';
 import {
@@ -8,11 +8,18 @@ import {
   type SeriesRule,
   type SettingKey,
   type SettingValues,
+  type TodoPlace,
 } from '../domain/records';
 import type { Repository } from '../domain/repository';
 import { resolveSettings } from '../domain/settings';
 import { m } from '../paraglide/messages.js';
-import { AppContext, describe, type AppContextValue, type ScopeQuestion } from './context';
+import {
+  AppContext,
+  describe,
+  type AppContextValue,
+  type Cursor,
+  type ScopeQuestion,
+} from './context';
 import { RepeatDialog, ScopeDialog, SettingsDialog, ShortcutsDialog } from './dialogs';
 import { DragLayer } from './DragLayer';
 import { formatRange } from './format';
@@ -24,6 +31,9 @@ import { Toast, type ToastMessage } from './Toast';
 import { UpdatePrompt } from './UpdatePrompt';
 import { WideLayout } from './WideLayout';
 import { PhoneLayout } from './PhoneLayout';
+
+/** Shared while lists load, so hooks that depend on the lists stay stable. */
+const NO_LISTS: readonly ListColumn[] = [];
 
 /** Below this width the phone layout shows one day at a time (FR-60). */
 const PHONE_WIDTH = 640;
@@ -55,7 +65,7 @@ export function App({ planner, repository }: AppProps) {
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<Cursor | null>(null);
 
   const showError = useCallback((error: unknown) => {
     console.error(error);
@@ -86,7 +96,7 @@ export function App({ planner, repository }: AppProps) {
     () => loadDays(repository, days, today),
     [repository, days, today],
   );
-  const lists = useLiveQuery(() => loadLists(repository), [repository]) ?? [];
+  const lists = useLiveQuery(() => loadLists(repository), [repository]) ?? NO_LISTS;
 
   // Theme (FR-70, NFR-43): "system" follows the device; otherwise data-theme wins.
   const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
@@ -193,8 +203,30 @@ export function App({ planner, repository }: AppProps) {
   const addToToday = useCallback(() => {
     const offset = daysBetween(start, today);
     if (offset < 0 || offset >= dayCount) setStart(today);
-    setAdding(placeKey({ kind: 'day', date: today }));
+    setCursor({ column: placeKey({ kind: 'day', date: today }), item: null });
   }, [start, today, dayCount]);
+
+  const moveCursorToColumn = useCallback(
+    (place: TodoPlace, step: 1 | -1) => {
+      if (place.kind === 'day') {
+        const date = addDays(place.date, step);
+        // Bring the day into view if it is just outside the window.
+        const offset = daysBetween(start, date);
+        if (offset < 0) setStart(date);
+        else if (offset >= dayCount) setStart(addDays(date, 1 - dayCount));
+        setCursor({ column: placeKey({ kind: 'day', date }), item: null });
+        return;
+      }
+      const index = lists.findIndex((column) => column.list.id === place.listId);
+      const next = lists[index + step];
+      setCursor(
+        next === undefined
+          ? null
+          : { column: placeKey({ kind: 'list', listId: next.list.id }), item: null },
+      );
+    },
+    [start, dayCount, lists],
+  );
 
   useShortcuts({
     enabled: dialog === null,
@@ -217,8 +249,9 @@ export function App({ planner, repository }: AppProps) {
     redo,
     askScope,
     openRepeat,
-    adding,
-    setAdding,
+    cursor,
+    setCursor,
+    moveCursorToColumn,
   };
 
   return (

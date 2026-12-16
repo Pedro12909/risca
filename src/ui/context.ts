@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import type { Item, ListColumn } from '../domain/columns';
 import type { LocalDate } from '../domain/localDate';
 import type { ActionDescription, ActionKind, Planner, RecurringScope } from '../domain/planner';
-import type { SettingValues } from '../domain/records';
+import type { SettingValues, TodoPlace } from '../domain/records';
 import type { Repository } from '../domain/repository';
 import { m } from '../paraglide/messages.js';
 
@@ -35,9 +35,23 @@ export interface AppContextValue {
   /** Opens the Repeat dialog for a todo. */
   readonly openRepeat: (item: Item) => void;
 
-  /** The column whose "add a todo" input is open, by column key. */
-  readonly adding: string | null;
-  readonly setAdding: (columnKey: string | null) => void;
+  /** Where the user is typing, if anywhere. */
+  readonly cursor: Cursor | null;
+  readonly setCursor: (cursor: Cursor | null) => void;
+  /**
+   * Moves the cursor to a new todo in the next (1) or previous (-1) day or
+   * list, showing that day if it is out of view. Tab and Shift+Tab use it.
+   */
+  readonly moveCursorToColumn: (place: TodoPlace, step: 1 | -1) => void;
+}
+
+/**
+ * The row being typed in: a column (by placeKey), and either a todo being
+ * edited (by its item key) or null for a new todo on the first free row.
+ */
+export interface Cursor {
+  readonly column: string;
+  readonly item: string | null;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

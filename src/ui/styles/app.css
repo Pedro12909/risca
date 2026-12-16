@@ -34,11 +34,40 @@ button {
   cursor: pointer;
 }
 
+/* Focus never shows a box (docs/design.md). Keyboard focus is still
+   visible, as WCAG 2.4.7 requires (NFR-30), but with marks that are not
+   outlines: text buttons get an ink underline, icon buttons a soft fill,
+   circles a soft halo. Text fields show only the text cursor. */
+:focus,
 :focus-visible,
 [data-focus-visible] {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-  border-radius: var(--radius);
+  outline: none;
+}
+
+.add-button:focus-visible,
+.todo-text:focus-visible,
+.list-name:focus-visible,
+.shelf-toggle:focus-visible,
+.pill-button[data-focus-visible],
+.text-button[data-focus-visible],
+.pill[data-focus-visible],
+.tab[data-focus-visible],
+.weekday-pick[data-focus-visible],
+.toast button[data-focus-visible] {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.add-button:focus-visible {
+  color: var(--ink);
+}
+
+.round-button[data-focus-visible],
+.todo-menu-button[data-focus-visible] {
+  background: var(--focus-fill);
+  opacity: 1;
 }
 
 .visually-hidden {
@@ -334,9 +363,10 @@ button {
   background: var(--bg);
 }
 
-.todo-check[data-focus-visible] .box {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.todo-check[data-focus-visible] .box,
+.radio[data-focus-visible] .dot {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--focus-fill);
 }
 
 .todo-text {
@@ -685,11 +715,6 @@ button {
   background: var(--ink);
 }
 
-.radio[data-focus-visible] .dot {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
 .weekday-picks {
   display: flex;
   flex-wrap: wrap;
@@ -772,10 +797,6 @@ kbd {
 
 .toast button:hover {
   background: color-mix(in srgb, var(--bg) 15%, transparent);
-}
-
-.toast button:focus-visible {
-  outline-color: var(--bg);
 }
 
 .update-toast {

@@ -22,6 +22,7 @@ Plain CSS custom properties (ADR-011). Values from the design mockups.
 | `--mute` | `#6B6862` | `#8F8B85` | Weekday names, done todos, secondary text, "+ Add" |
 | `--soft` | `#EDEBE6` | `#242321` | Lists shelf, phone tab bar, button hover |
 | `--faint` | `#B9B6AF` | `#4A4844` | Decoration only; no text uses it yet |
+| `--focus-fill` | `--ink` at 14% | `--ink` at 14% | Behind an icon button or circle with keyboard focus |
 | `--rule` | `--ink` at 10% | `--ink` at 10% | The ruled line under each row; translucent so it reads the same on the page and the shelf |
 
 Check every pair against WCAG 2.2 AA when implementing; `--faint` is for hints only, never for text the user must read.
@@ -45,7 +46,8 @@ Figtree, self-hosted, weights 400, 500, 600 and 800.
 - **Header:** wordmark on the left, then the month and year in muted text, then the navigation group: back 7 days, back 1 day, "Today", forward 1 day, forward 7 days. A light/dark toggle at the far right. Round 40 px buttons with a `--soft` hover.
 - **Week:** a 7-column grid, equal widths, 28 px gaps, 40 px side padding. Each column has the date header (circle or number plus weekday), the todos, then a muted "+ Add".
 - **Lists shelf:** a full-width band in `--soft` under the week. A "Lists" toggle with a chevron on the left folds it; "+ New list" on the right. Lists sit in the same 7-column grid as the days, each with a 15 px / 600 name, its todos and "+ Add".
-- Focus: buttons, checkboxes and menus show a 2 px ink outline with 2 px offset and 4 px radius, for keyboard focus only. Text fields (a todo or list name being typed) show no box; the text cursor marks where you are (maintainer's choice, 16 December 2026).
+- Focus: never a box or outline (maintainer's choice, 16 December 2026). Keyboard focus stays visible, as WCAG 2.4.7 requires: text buttons get a 2 px ink underline, icon buttons a soft `--focus-fill` circle, checkboxes and radios a soft halo, menu items the `--soft` highlight. Text fields show only the text cursor.
+- Typing: Enter saves and moves down a row (into the next todo, or a new one after the last). Tab saves and moves to a new todo in the next day (Shift+Tab: previous day; on the shelf, the next or previous list). Escape cancels.
 
 ## Phone layout (390 × 844)
 

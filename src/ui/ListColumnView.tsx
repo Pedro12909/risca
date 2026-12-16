@@ -71,8 +71,8 @@ export function ListColumnView({
             className="list-name-input-wrap"
             label={m.list_name_label()}
             initialText={list.name}
-            onSave={rename}
-            onClose={() => {
+            onExit={(name, exit) => {
+              if (exit !== 'escape') rename(name);
               setRenaming(false);
               onRenamed?.();
             }}
