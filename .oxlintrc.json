@@ -39,8 +39,8 @@
                 "message": "The domain layer must stay framework-free."
               },
               {
-                "group": ["**/ui/**", "**/storage/**"],
-                "message": "The domain layer must not import from other layers."
+                "group": ["**/ui/**", "**/storage/**", "**/platform/**"],
+                "message": "The domain layer must not import from other layers; platform adapters are passed in."
               }
             ]
           }

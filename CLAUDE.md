@@ -63,7 +63,7 @@ Layering: UI dispatches operations and renders live queries; the domain layer is
 
 ## Repository state
 
-Vite + React 19 scaffold with strict TypeScript, Vitest, oxlint, Prettier and a CI workflow. Code goes in `src/domain`, `src/storage` and `src/ui`; oxlint enforces the layering imports (`.oxlintrc.json`). Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` (CI runs the same).
+Vite + React 19 scaffold with strict TypeScript, Vitest, oxlint, Prettier and a CI workflow. Code goes in `src/domain`, `src/storage`, `src/platform` (browser API adapters, passed into the domain) and `src/ui`; oxlint enforces the layering imports (`.oxlintrc.json`). Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` (CI runs the same).
 
 ## License
 

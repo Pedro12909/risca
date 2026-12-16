@@ -80,6 +80,7 @@ A starting point that mirrors the layers above. Adjust it in a pull request if t
 src/
   domain/    plain TypeScript: records, operations, undo, recurrence, rollover, ordering, clock
   storage/   Repository interface and its Dexie implementation, schema and migrations
+  platform/  small adapters for browser APIs (crypto, later haptics, share), passed into the domain
   ui/        React components and hooks; dispatches operations, renders live queries
   i18n/      Paraglide messages
   styles/    plain CSS, theme custom properties, Figtree
