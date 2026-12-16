@@ -120,19 +120,21 @@ interface List extends SyncFields {
 
 interface Series extends SyncFields {
   text: string;
-  rule: { freq: 'daily' | 'weekdays' | 'weekly' | 'monthly';
-          byWeekday?: number[];      // 1 = Monday ... 7 = Sunday
-          byMonthDay?: number;       // 1-31; 29-31 follow the month-end setting
-        };
+  rule: { freq: 'daily' }
+      | { freq: 'weekdays' }
+      | { freq: 'weekly'; byWeekday: Weekday[] } // 1 = Monday ... 7 = Sunday
+      | { freq: 'monthly'; byMonthDay: number }; // 1-31; 29-31 follow the month-end setting
   startDate: string;
   endDate?: string;                  // set by "this and future" edits and deletes
   skipped: string[];                 // occurrence dates removed with "this one"
 }
 
 interface Setting extends SyncFields {   // id = setting key, e.g. 'rolloverPosition'
-  value: unknown;
+  value: SettingValues[key];         // typed per key; only settings the user changed are stored
 }
 ```
+
+The code is in `src/domain/records.ts`. There, ids, dates, order keys and clocks use branded types (`Id`, `LocalDate`, `OrderKey`, `Hlc`) instead of plain strings, and `doneAt` and `deletedAt` are HLC timestamps. The `Repository` interface is in `src/domain/repository.ts`, with an in-memory implementation and shared contract tests in `src/domain/testing/`.
 
 **Indexes (Dexie):** `todos` by `[place.kind+place.date]`, `[place.listId]`, `seriesId` and `updatedAt`; `lists` by `order`; `series` by `startDate`; a local-only `changes` table by HLC for the future sync outbox; a local-only `meta` table for device id, schema version and the last rollover date.
 
