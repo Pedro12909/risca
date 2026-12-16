@@ -170,7 +170,7 @@ function PhoneLists({ lists }: { readonly lists: readonly ListColumn[] }) {
       </div>
       {selected !== undefined && (
         <ListColumnView
-          key={selected.list.id}
+          key={selected.list.id === renamingId ? `${selected.list.id}:rename` : selected.list.id}
           column={selected}
           index={selectedIndex}
           count={lists.length}

@@ -63,7 +63,9 @@ Layering: UI dispatches operations and renders live queries; the domain layer is
 
 ## Repository state
 
-Vite + React 19 scaffold with strict TypeScript, Vitest, oxlint, Prettier and a CI workflow. Code goes in `src/domain`, `src/storage`, `src/platform` (browser API adapters, passed into the domain) and `src/ui`; oxlint enforces the layering imports (`.oxlintrc.json`). Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` (CI runs the same).
+v1 is built: the domain (`src/domain`: dates, ids, order keys, HLC, operations with undo, recurrence, rollover, the `Planner`), Dexie storage (`src/storage`), browser adapters (`src/platform`) and the React UI (`src/ui`). UI strings are in `messages/en.json`, compiled by Paraglide into `src/paraglide` (generated, not committed; `npm run i18n`, which the other scripts run first). oxlint enforces the layering imports (`.oxlintrc.json`).
+
+Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`; CI runs the same plus `npm run test:e2e` (Playwright on Chromium, Firefox and WebKit, with axe-core).
 
 ## License
 

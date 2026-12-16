@@ -21,6 +21,7 @@ import { useMediaQuery, useToday, useWindowWidth } from './hooks';
 import { useShortcuts } from './shortcuts';
 import { placeKey } from './placeKey';
 import { Toast, type ToastMessage } from './Toast';
+import { UpdatePrompt } from './UpdatePrompt';
 import { WideLayout } from './WideLayout';
 import { PhoneLayout } from './PhoneLayout';
 
@@ -266,6 +267,7 @@ export function App({ planner, repository }: AppProps) {
       {dialog?.kind === 'shortcuts' && <ShortcutsDialog onClose={() => setDialog(null)} />}
 
       <Toast message={toast} onUndo={undo} onDismiss={() => setToast(null)} />
+      <UpdatePrompt />
       <div className="visually-hidden" role="status" aria-live="polite">
         {announcement}
       </div>

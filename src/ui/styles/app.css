@@ -757,6 +757,10 @@ kbd {
   outline-color: var(--bg);
 }
 
+.update-toast {
+  bottom: 80px;
+}
+
 .fatal {
   max-width: 480px;
   margin: 20vh auto;

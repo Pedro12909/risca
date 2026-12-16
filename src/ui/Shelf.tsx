@@ -50,7 +50,8 @@ export function Shelf({ lists }: ShelfProps) {
         <div className="shelf-lists">
           {lists.map((column, index) => (
             <ListColumnView
-              key={column.list.id}
+              // A new key remounts the list, so it starts with its name in edit mode.
+              key={column.list.id === renamingId ? `${column.list.id}:rename` : column.list.id}
               column={column}
               index={index}
               count={lists.length}

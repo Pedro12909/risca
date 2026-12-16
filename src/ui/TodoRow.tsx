@@ -168,7 +168,7 @@ export function TodoRow({ item, place, index, count, dropLineAbove = false }: To
             <span className="box" />
           </Checkbox>
           <button type="button" className="todo-text" onClick={() => setEditing(true)}>
-            {item.text}
+            <span className="todo-label">{item.text}</span>
             {recurring && (
               <span className="repeat-mark">
                 <span aria-hidden="true">↻</span>

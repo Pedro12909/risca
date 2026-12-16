@@ -130,11 +130,11 @@ interface Series extends SyncFields {
 }
 
 interface Setting extends SyncFields {   // id = setting key, e.g. 'rolloverPosition'
-  value: SettingValues[key];         // typed per key; only settings the user changed are stored
+  value: SettingValue;               // checked against the key's allowed values; only changed settings are stored
 }
 ```
 
-The code is in `src/domain/records.ts`. There, ids, dates, order keys and clocks use branded types (`Id`, `LocalDate`, `OrderKey`, `Hlc`) instead of plain strings, and `doneAt` and `deletedAt` are HLC timestamps. The `Repository` interface is in `src/domain/repository.ts`, with an in-memory implementation and shared contract tests in `src/domain/testing/`.
+The code is in `src/domain/records.ts`. There, ids, dates, order keys and clocks use branded types (`Id`, `LocalDate`, `OrderKey`, `Hlc`) instead of plain strings, and `doneAt` and `deletedAt` are HLC timestamps. The `Repository` interface is in `src/domain/repository.ts`, with an in-memory implementation and shared contract tests in `src/domain/testing/`; the Dexie implementation in `src/storage/` passes the same tests. Every record is checked at runtime (`src/domain/recordChecks.ts`) before it is stored.
 
 **Indexes (Dexie):** `todos` by `[place.kind+place.date]`, `[place.listId]`, `seriesId` and `updatedAt`; `lists` by `order`; `series` by `startDate`; a local-only `changes` table by HLC for the future sync outbox; a local-only `meta` table for device id, schema version and the last rollover date.
 
