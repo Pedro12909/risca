@@ -14,22 +14,25 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-test('shows 7 days from today, Monday-start navigation and default lists (FR-1, FR-2, FR-22)', async ({
+test('shows 7 days from yesterday, navigation and default lists (FR-1, FR-2, FR-22)', async ({
   page,
 }) => {
-  await expect(page.getByRole('main', { name: 'Week' }).getByRole('region')).toHaveCount(7);
-  await expect(column(page, 'Today, Wednesday, 16 December 2026')).toBeVisible();
-  await expect(column(page, 'Tuesday, 22 December 2026')).toBeVisible();
+  const days = page.getByRole('main', { name: 'Week' }).getByRole('region');
+  await expect(days).toHaveCount(7);
+  // Yesterday is the left-most column, today the second (FR-2).
+  await expect(days.first()).toHaveAccessibleName('Tuesday, 15 December 2026');
+  await expect(days.nth(1)).toHaveAccessibleName('Today, Wednesday, 16 December 2026');
+  await expect(days.last()).toHaveAccessibleName('Monday, 21 December 2026');
   for (const list of ['Someday', 'Groceries', 'Wishlist']) {
     await expect(page.getByRole('heading', { name: list })).toBeVisible();
   }
 
   await page.getByRole('button', { name: 'Forward 7 days' }).click();
-  await expect(column(page, 'Wednesday, 23 December 2026')).toBeVisible();
+  await expect(days.first()).toHaveAccessibleName('Tuesday, 22 December 2026');
   await page.getByRole('button', { name: 'Back 1 day' }).click();
-  await expect(column(page, 'Tuesday, 22 December 2026')).toBeVisible();
+  await expect(days.first()).toHaveAccessibleName('Monday, 21 December 2026');
   await page.getByRole('button', { name: 'Today', exact: true }).click();
-  await expect(column(page, /^Today/)).toBeVisible();
+  await expect(days.first()).toHaveAccessibleName('Tuesday, 15 December 2026');
 });
 
 test('adds, edits, completes and deletes a todo, and keeps it after a reload (FR-12 to FR-15, FR-80)', async ({
@@ -113,12 +116,12 @@ test('Enter shows the saved text at once, without a blink', async ({ page }) => 
 });
 
 test('Tab from the last visible day moves the window', async ({ page }) => {
-  await column(page, /Tuesday, 22 December/)
+  await column(page, /Monday, 21 December/)
     .getByRole('button', { name: /^Add a todo to/ })
     .click();
   await page.keyboard.press('Tab');
   await expect(
-    page.getByRole('textbox', { name: /^Add a todo to Wednesday, 23 December/ }),
+    page.getByRole('textbox', { name: /^Add a todo to Tuesday, 22 December/ }),
   ).toBeFocused();
 });
 
@@ -192,6 +195,7 @@ test('keyboard shortcuts: Space adds to today, arrows move the window, Ctrl+Z un
   await expectTodos(page, /^Today/, ['From the keyboard']);
 
   await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
   await expect(column(page, /^Today/)).toHaveCount(0);
   await page.keyboard.press('Shift+ArrowLeft');
   await expect(column(page, 'Thursday, 10 December 2026')).toBeVisible();
@@ -221,7 +225,7 @@ test('makes a todo repeat every day (FR-30, FR-31)', async ({ page }) => {
   await chooseRadio(page, 'Every day');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  for (const day of [/^Today/, /Thursday/, /Tuesday/]) {
+  for (const day of [/^Today/, /Thursday/, /Monday/]) {
     await expectTodos(page, day, ['Stretch']);
     await expect(column(page, day).locator('.repeat-mark')).toHaveCount(1);
   }

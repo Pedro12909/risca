@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { loadDays, loadLists, type Item, type ListColumn } from '../domain/columns';
-import { addDays, dayRange, daysBetween } from '../domain/localDate';
+import { addDays, dayRange, daysBetween, type LocalDate } from '../domain/localDate';
 import type { Planner, RecurringScope } from '../domain/planner';
 import {
   DEFAULT_SETTINGS,
@@ -77,16 +77,13 @@ export function App({ planner, repository }: AppProps) {
   const isPhone = width < PHONE_WIDTH;
   const dayCount = isPhone ? 1 : daysForWidth(width);
 
-  // The left-most visible day. It starts at today (FR-2) and follows today
-  // to a new day unless the user had moved away from it.
-  const [start, setStart] = useState(today);
-  const previousToday = useRef(today);
-  useEffect(() => {
-    if (previousToday.current !== today) {
-      setStart((current) => (current === previousToday.current ? today : current));
-      previousToday.current = today;
-    }
-  }, [today]);
+  // The left-most visible day (FR-2). By default it is yesterday, so today
+  // is the second column; on a phone, which shows one day, it is today. It
+  // follows today to a new day until the user navigates (`chosenStart`),
+  // and the Today button or T goes back to following it.
+  const defaultStart = isPhone ? today : addDays(today, -1);
+  const [chosenStart, setStart] = useState<LocalDate | null>(null);
+  const start = chosenStart ?? defaultStart;
 
   const days = useMemo(() => dayRange(start, dayCount), [start, dayCount]);
   const settings: SettingValues =
@@ -198,13 +195,17 @@ export function App({ planner, repository }: AppProps) {
   );
 
   const goToToday = useCallback(() => {
-    setStart(today);
-    announce(m.nav_showing({ range: formatRange(today, addDays(today, dayCount - 1)) }));
-  }, [today, dayCount, announce]);
+    setStart(null);
+    announce(
+      m.nav_showing({
+        range: formatRange(defaultStart, addDays(defaultStart, dayCount - 1)),
+      }),
+    );
+  }, [defaultStart, dayCount, announce]);
 
   const addToToday = useCallback(() => {
     const offset = daysBetween(start, today);
-    if (offset < 0 || offset >= dayCount) setStart(today);
+    if (offset < 0 || offset >= dayCount) setStart(null);
     setCursor({ column: placeKey({ kind: 'day', date: today }), item: null });
   }, [start, today, dayCount]);
 
