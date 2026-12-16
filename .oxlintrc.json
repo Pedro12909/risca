@@ -11,7 +11,6 @@
     "react/exhaustive-deps": "error",
     "react/only-export-components": "error",
     "react/react-in-jsx-scope": "off",
-
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
@@ -24,7 +23,8 @@
     "typescript/no-unsafe-member-access": "error",
     "typescript/no-unsafe-return": "error",
     "typescript/no-explicit-any": "error",
-    "typescript/no-non-null-assertion": "error"
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-return": "off"
   },
   "overrides": [
     {
@@ -61,6 +61,13 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "src/domain/testing/**"],
+      "rules": {
+        "typescript/no-unsafe-type-assertion": "off",
+        "unicorn/consistent-function-scoping": "off"
       }
     }
   ]

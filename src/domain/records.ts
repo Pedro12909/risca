@@ -96,11 +96,15 @@ export const DEFAULT_SETTINGS: SettingValues = {
   monthEnd: 'lastDay',
 };
 
+/** Any value a setting can have. */
+export type SettingValue = SettingValues[SettingKey];
+
 /**
  * One stored setting. Its id is the setting's key, so there is at most one
- * record per setting, and `value` has the type that key allows: for example
- * `{ id: 'theme', value: 'dark' }`. Only settings the user changed are stored.
+ * record per setting. Only settings the user changed are stored; use
+ * `resolveSettings` (settings.ts) to read them with defaults and checks.
  */
-export type Setting = {
-  readonly [K in SettingKey]: SyncFields & { readonly id: K; readonly value: SettingValues[K] };
-}[SettingKey];
+export interface Setting extends SyncFields {
+  readonly id: SettingKey;
+  readonly value: SettingValue;
+}

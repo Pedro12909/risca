@@ -39,6 +39,7 @@ export function describeRepositoryContract(
       expect(await repo.settings()).toEqual([]);
       expect(await repo.getTodo(testId(1))).toBeUndefined();
       expect(await repo.meta()).toEqual({});
+      expect(await repo.changeLog()).toEqual([]);
     });
 
     describe('todosOnDays', () => {
@@ -173,6 +174,13 @@ export function describeRepositoryContract(
         expect(await repo.getSeries(series.id)).toEqual(series);
       });
 
+      it('returns a setting by its key, including a deleted one', async () => {
+        const setting = { ...themeSetting('dark'), deletedAt: testHlc(1) };
+        await repo.commit({ settings: [setting] });
+        expect(await repo.getSetting('theme')).toEqual(setting);
+        expect(await repo.getSetting('monthEnd')).toBeUndefined();
+      });
+
       it('returns undefined when there is no such record', async () => {
         expect(await repo.getTodo(testId(1))).toBeUndefined();
         expect(await repo.getList(testId(1))).toBeUndefined();
@@ -205,6 +213,22 @@ export function describeRepositoryContract(
           lastHlc: testHlc(2),
           lastRolloverDate: d('2026-12-16'),
         });
+      });
+
+      it('appends to the change log, oldest first', async () => {
+        const entry = (n: number) => ({
+          hlc: testHlc(n),
+          deviceId: TEST_DEVICE,
+          operation: {
+            kind: 'update' as const,
+            table: 'todos' as const,
+            id: testId(n),
+            fields: { text: `Change ${String(n)}` },
+          },
+        });
+        await repo.commit({ changeLog: [entry(1), entry(2)] });
+        await repo.commit({ changeLog: [entry(3)] });
+        expect(await repo.changeLog()).toEqual([entry(1), entry(2), entry(3)]);
       });
 
       it('accepts an empty change', async () => {

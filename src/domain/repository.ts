@@ -1,7 +1,8 @@
 import type { Hlc } from './hlc';
 import type { Id } from './ids';
 import type { LocalDate } from './localDate';
-import type { List, Series, Setting, Todo } from './records';
+import type { ChangeLogEntry } from './operations';
+import type { List, Series, Setting, SettingKey, Todo } from './records';
 
 /**
  * Device-local bookkeeping. It is never synced and has no sync fields.
@@ -23,6 +24,8 @@ export interface Changes {
   readonly settings?: readonly Setting[];
   /** Fields to set; fields not given keep their stored value. */
   readonly meta?: Meta;
+  /** Entries to append to the change log, the outbox for sync in v3 (ADR-007). */
+  readonly changeLog?: readonly ChangeLogEntry[];
 }
 
 /**
@@ -57,8 +60,12 @@ export interface Repository {
   getTodo(id: Id): Promise<Todo | undefined>;
   getList(id: Id): Promise<List | undefined>;
   getSeries(id: Id): Promise<Series | undefined>;
+  getSetting(key: SettingKey): Promise<Setting | undefined>;
 
   meta(): Promise<Meta>;
+
+  /** The whole change log, oldest first. Nothing reads it in v1 except tests; sync will. */
+  changeLog(): Promise<ChangeLogEntry[]>;
 
   /** Writes all the changes at once, or none if anything fails. */
   commit(changes: Changes): Promise<void>;
