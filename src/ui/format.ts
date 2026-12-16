@@ -57,3 +57,11 @@ export function weekdayName(isoWeekday: number, style: 'long' | 'short' = 'short
   const date = addDays(parseLocalDate('2024-01-01'), isoWeekday - 1); // 2024-01-01 was a Monday
   return style === 'long' ? formatWeekday(date) : formatWeekdayShort(date);
 }
+
+/** The first day of every month in `date`'s year, for sizing the month label. */
+export function monthsOfYear(date: LocalDate): LocalDate[] {
+  const { year } = toPlainDate(date);
+  return Array.from({ length: 12 }, (_, index) =>
+    parseLocalDate(`${String(year).padStart(4, '0')}-${String(index + 1).padStart(2, '0')}-01`),
+  );
+}

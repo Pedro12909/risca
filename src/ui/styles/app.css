@@ -90,6 +90,17 @@ button {
   font-weight: 500;
   margin: 0 8px 0 4px;
   white-space: nowrap;
+  display: grid;
+  /* Same-width digits, so 2026 and 2027 take the same space. */
+  font-variant-numeric: tabular-nums;
+}
+
+.month > span {
+  grid-area: 1 / 1;
+}
+
+.month > span:not([data-current]) {
+  visibility: hidden;
 }
 
 .nav {

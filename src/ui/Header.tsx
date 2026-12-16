@@ -1,7 +1,8 @@
 import { Button } from 'react-aria-components';
 import type { LocalDate } from '../domain/localDate';
 import { m } from '../paraglide/messages.js';
-import { formatMonthYear } from './format';
+import { formatMonthYear, monthsOfYear } from './format';
+import { toPlainDate } from '../domain/localDate';
 import { Icon } from './icons';
 
 interface HeaderProps {
@@ -23,8 +24,20 @@ export function Header(props: HeaderProps) {
       <h1 className="wordmark">{m.app_name()}</h1>
       {props.showNavigation && (
         <>
+          {/* Every month of the year sits in the same spot, and only the
+              current one is visible, so the label is always as wide as the
+              longest month and the buttons after it never move. */}
           <p className="month" aria-hidden="true">
-            {formatMonthYear(props.start)}
+            {monthsOfYear(props.start).map((month) => (
+              <span
+                key={month}
+                data-current={
+                  toPlainDate(month).month === toPlainDate(props.start).month || undefined
+                }
+              >
+                {formatMonthYear(month)}
+              </span>
+            ))}
           </p>
           <nav className="nav" aria-label={m.nav_label()}>
             <Button
