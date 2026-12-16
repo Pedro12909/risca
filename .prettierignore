@@ -1,0 +1,4 @@
+dist
+package-lock.json
+# Docs are hand-written; keep their formatting as authored.
+*.md
