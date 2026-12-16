@@ -1,0 +1,40 @@
+/* Theme tokens for the "Margin" direction (docs/design.md, ADR-011).
+   Light is the default; dark follows the system unless the user picked a
+   theme, which sets data-theme on <html> (FR-70, NFR-43). */
+
+:root {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --ink: #1c1b19;
+  --mute: #6b6862; /* darker than the mockup's #77746E so small text passes AA (4.5:1) on --soft */
+  --soft: #edebe6;
+  --faint: #b9b6af;
+  --danger: #a1301f;
+
+  --font: 'Figtree Variable', 'Figtree', ui-sans-serif, sans-serif;
+  --radius: 4px;
+  --gap: 28px;
+  --side: 40px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #151514;
+    --ink: #ece9e3;
+    --mute: #8f8b85;
+    --soft: #242321;
+    --faint: #4a4844;
+    --danger: #ef8a78;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151514;
+  --ink: #ece9e3;
+  --mute: #8f8b85;
+  --soft: #242321;
+  --faint: #4a4844;
+  --danger: #ef8a78;
+}
