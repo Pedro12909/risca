@@ -9,6 +9,9 @@
   --mute: #6b6862; /* darker than the mockup's #77746E so small text passes AA (4.5:1) on --soft */
   --soft: #edebe6;
   --faint: #b9b6af;
+  /* The notebook lines under each row: translucent ink, so they look the
+     same on the page and on the lists shelf. Decoration only. */
+  --rule: color-mix(in srgb, var(--ink) 10%, transparent);
   --danger: #a1301f;
 
   --font: 'Figtree Variable', 'Figtree', ui-sans-serif, sans-serif;

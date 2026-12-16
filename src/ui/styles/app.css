@@ -66,6 +66,8 @@ button {
 /* App frame ------------------------------------------------------------- */
 
 .app {
+  /* The height of a one-line todo row: 16 px text at 1.45, 5 px padding each side, 1 px rule. */
+  --row-height: 34px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -210,7 +212,8 @@ button {
   width: 100%;
   text-align: left;
   color: var(--mute);
-  padding: 5px 0 5px 28px;
+  margin-top: 4px;
+  padding: 5px 0 5px 32px;
   min-height: 32px;
   border-radius: var(--radius);
 }
@@ -247,13 +250,6 @@ button {
 
 .list-header[data-dragging] {
   opacity: 0.4;
-}
-
-/* Empty space below the last todo also opens a new todo (FR-12). */
-.column-fill {
-  flex: 1;
-  min-height: 48px;
-  cursor: text;
 }
 
 /* Todo row --------------------------------------------------------------- */
@@ -407,9 +403,10 @@ button {
   border-radius: var(--radius);
 }
 
-.todo-input input:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+/* The text cursor shows where you are typing; no box around the field. */
+.todo-input input:focus,
+.todo-input input:focus-visible {
+  outline: none;
 }
 
 .counter {
@@ -424,6 +421,19 @@ button {
   display: flex;
   gap: 8px;
   padding-left: 32px;
+}
+
+/* Ruled rows, like a notebook page: a thin line under every row, filled
+   or empty (docs/design.md). */
+.todo,
+.todo-row-input,
+.empty-row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.empty-row {
+  height: var(--row-height);
+  cursor: text;
 }
 
 /* Lists shelf ------------------------------------------------------------ */
@@ -513,9 +523,9 @@ button {
   border-radius: var(--radius);
 }
 
-.list-name-input-wrap input:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.list-name-input-wrap input:focus,
+.list-name-input-wrap input:focus-visible {
+  outline: none;
 }
 
 .list-header .todo-menu-button {
@@ -785,6 +795,8 @@ kbd {
   display: flex;
   flex-direction: column;
   --side: 20px;
+  /* 17 px text at 1.4, 11 px padding each side, 1 px rule. */
+  --row-height: 47px;
 }
 
 .phone .todo-text,

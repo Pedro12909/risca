@@ -1,15 +1,15 @@
 # Risca: design direction
 
-The chosen direction is concept **"Margin"**: monochrome ink on warm paper, text first, no ruled lines or boxes. Two other concepts (rounded day cards, and a heavy ink rule with a marker stroke) and a "Margin" variant with lists in a left margin were explored and rejected.
+The chosen direction is concept **"Margin"**: monochrome ink on warm paper, text first, no boxes, with thin ruled rows like a notebook page. Two other concepts (rounded day cards, and a heavy ink rule with a marker stroke) and a "Margin" variant with lists in a left margin were explored and rejected.
 
 ## Principles
 
 - Ink on paper. One ink colour, greys for secondary text, no accent colour.
-- No ruled rows, borders or cards. Whitespace separates days and todos.
+- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, with "+ Add" below them. Clicking an empty row starts a todo. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
 - Today is a filled ink circle behind its date number. Other days show the number without a circle.
 - Done todos are struck through and turn the muted grey.
 - Lowercase wordmark "risca", weight 800.
-- Stay clearly distinct from other column planners: no red accent, no ruled rows, no uppercase day names.
+- Stay clearly distinct from other column planners: no red accent, no uppercase day names, rules in translucent ink rather than a coloured line.
 
 ## Theme tokens
 
@@ -22,6 +22,7 @@ Plain CSS custom properties (ADR-011). Values from the design mockups.
 | `--mute` | `#6B6862` | `#8F8B85` | Weekday names, done todos, secondary text, "+ Add" |
 | `--soft` | `#EDEBE6` | `#242321` | Lists shelf, phone tab bar, button hover |
 | `--faint` | `#B9B6AF` | `#4A4844` | Decoration only; no text uses it yet |
+| `--rule` | `--ink` at 10% | `--ink` at 10% | The ruled line under each row; translucent so it reads the same on the page and the shelf |
 
 Check every pair against WCAG 2.2 AA when implementing; `--faint` is for hints only, never for text the user must read.
 
@@ -44,7 +45,7 @@ Figtree, self-hosted, weights 400, 500, 600 and 800.
 - **Header:** wordmark on the left, then the month and year in muted text, then the navigation group: back 7 days, back 1 day, "Today", forward 1 day, forward 7 days. A light/dark toggle at the far right. Round 40 px buttons with a `--soft` hover.
 - **Week:** a 7-column grid, equal widths, 28 px gaps, 40 px side padding. Each column has the date header (circle or number plus weekday), the todos, then a muted "+ Add".
 - **Lists shelf:** a full-width band in `--soft` under the week. A "Lists" toggle with a chevron on the left folds it; "+ New list" on the right. Lists sit in the same 7-column grid as the days, each with a 15 px / 600 name, its todos and "+ Add".
-- Focus: a 2 px ink outline with 2 px offset and 4 px radius.
+- Focus: buttons, checkboxes and menus show a 2 px ink outline with 2 px offset and 4 px radius, for keyboard focus only. Text fields (a todo or list name being typed) show no box; the text cursor marks where you are (maintainer's choice, 16 December 2026).
 
 ## Phone layout (390 × 844)
 

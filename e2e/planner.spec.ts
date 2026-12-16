@@ -56,6 +56,19 @@ test('adds, edits, completes and deletes a todo, and keeps it after a reload (FR
   await expectTodos(page, /^Today/, ['Buy oat milk', 'Call mum']);
 });
 
+test('clicking an empty ruled row starts a todo on the first free row (FR-12)', async ({
+  page,
+}) => {
+  await column(page, /Friday/)
+    .locator('.empty-row')
+    .nth(5)
+    .click();
+  await page.keyboard.type('From an empty row');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await expectTodos(page, /Friday/, ['From an empty row']);
+});
+
 test('limits a todo to 140 characters and shows a counter near the limit (FR-10)', async ({
   page,
 }) => {

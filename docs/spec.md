@@ -253,7 +253,7 @@ The app must be offline-first, fast with years of data, accessible to WCAG 2.2 A
 | ID | Requirement |
 | --- | --- |
 | NFR-40 | Minimal and text-first: lots of whitespace, thin dividers, one accent colour, no icons where text is clearer. |
-| NFR-41 | Its own identity: must not reuse the name, logo, colours, typefaces or distinctive visual style of any existing planner. |
+| NFR-41 | Its own identity: must not reuse the name, logo, colours, typefaces or distinctive visual style of any existing planner. **Decision (16 December 2026):** ruled notebook rows are used anyway, by the maintainer's choice; the rest of the look (ink on paper, Figtree, no accent colour, today circle) keeps Risca distinct. |
 | NFR-42 | Typeface: an open-licence font that is not a common default (avoid Inter, Roboto, system UI). **Decision:** Figtree for everything (chosen); Atkinson Hyperlegible Next as a fallback if legibility testing calls for it. Self-hosted so it works offline. |
 | NFR-43 | Light and dark themes follow the system setting, with a manual override (FR-70). |
 
