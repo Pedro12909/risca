@@ -257,10 +257,6 @@ button {
   cursor: grabbing;
 }
 
-.list-header[data-dragging] {
-  opacity: 0.4;
-}
-
 /* Todo row --------------------------------------------------------------- */
 
 .todo {

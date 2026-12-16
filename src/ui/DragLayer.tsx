@@ -5,7 +5,6 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
-  type DragEndEvent,
   type DragMoveEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
@@ -32,9 +31,9 @@ interface DragLayerProps {
   readonly children: ReactNode;
 }
 
-/** Wraps the app's columns so todos and lists can be dragged. */
+/** Wraps the app's columns so todos can be dragged. */
 export function DragLayer({ onEdge, children }: DragLayerProps) {
-  const { planner, perform, lists } = useApp();
+  const { planner, perform } = useApp();
   const [dragged, setDragged] = useState<Dragged | null>(null);
   const [target, setTarget] = useState<DropTarget | null>(null);
   const edgeTimer = useRef<number | null>(null);
@@ -78,7 +77,7 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
 
     // Near the left or right edge of the window, step the days (FR-41).
     const side: -1 | 0 | 1 =
-      dragged.kind !== 'todo' || pointer === null
+      pointer === null
         ? 0
         : pointer.x < EDGE_PX
           ? -1
@@ -92,25 +91,13 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
     }
   };
 
-  const onDragEnd = (event: DragEndEvent) => {
+  const onDragEnd = () => {
     stopEdgeScroll();
     const current = dragged;
     const drop = target;
     setDragged(null);
     setTarget(null);
     if (current === null) return;
-
-    if (current.kind === 'list') {
-      const over: unknown = event.over?.data.current;
-      if (!isDropData(over) || over.place.kind !== 'list') return;
-      const overListId = over.place.listId;
-      const toIndex = lists.findIndex((column) => column.list.id === overListId);
-      if (toIndex < 0 || overListId === current.column.list.id) return;
-      void perform({ action: 'moveList', text: current.column.list.name }, () =>
-        planner.moveList(current.column.list.id, toIndex),
-      );
-      return;
-    }
 
     if (drop === null) return;
     // The planner counts positions without the dragged todo.
@@ -139,11 +126,7 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
     >
       <DragStateContext value={{ dragged, target }}>{children}</DragStateContext>
       <DragOverlay dropAnimation={null}>
-        {dragged !== null && (
-          <div className="drag-overlay">
-            {dragged.kind === 'todo' ? dragged.item.text : dragged.column.list.name}
-          </div>
-        )}
+        {dragged !== null && <div className="drag-overlay">{dragged.item.text}</div>}
       </DragOverlay>
     </DndContext>
   );

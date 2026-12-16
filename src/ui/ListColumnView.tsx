@@ -11,7 +11,6 @@ import {
 import type { ListColumn } from '../domain/columns';
 import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
-import { useListDrag } from './drag';
 import { Icon } from './icons';
 import { TodoColumn } from './TodoColumn';
 import { TodoInput } from './TodoInput';
@@ -37,7 +36,6 @@ export function ListColumnView({
   const { list } = column;
   const headingId = useId();
   const [renaming, setRenaming] = useState(startRenaming);
-  const dragProps = useListDrag(column, index);
 
   const rename = (name: string) => {
     if (name.trim() === '' || name.trim() === list.name) return;
@@ -61,7 +59,7 @@ export function ListColumnView({
 
   return (
     <section className="column" aria-labelledby={headingId}>
-      <div className="list-header" {...(renaming ? {} : dragProps)}>
+      <div className="list-header">
         {renaming ? (
           <TodoInput
             mode="edit"

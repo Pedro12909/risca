@@ -11,19 +11,17 @@ import {
   type DragMoveEvent,
 } from '@dnd-kit/core';
 import { createContext, useCallback, useContext } from 'react';
-import type { Item, ListColumn } from '../domain/columns';
+import type { Item } from '../domain/columns';
 import type { TodoPlace } from '../domain/records';
 import { placeKey } from './placeKey';
 
-/** What is being dragged: a todo, or a list on the shelf (FR-24). */
-export type Dragged =
-  | {
-      readonly kind: 'todo';
-      readonly item: Item;
-      readonly place: TodoPlace;
-      readonly index: number;
-    }
-  | { readonly kind: 'list'; readonly column: ListColumn; readonly index: number };
+/** The todo being dragged. Lists are not draggable; they move with their menu (FR-24). */
+export interface Dragged {
+  readonly kind: 'todo';
+  readonly item: Item;
+  readonly place: TodoPlace;
+  readonly index: number;
+}
 
 /** Where a dragged todo would land: a column, and a position among its items. */
 export interface DropTarget {
@@ -42,7 +40,7 @@ function isObjectWithKind(value: unknown): value is { readonly kind: unknown } {
 }
 
 export function isDragged(value: unknown): value is Dragged {
-  return isObjectWithKind(value) && (value.kind === 'todo' || value.kind === 'list');
+  return isObjectWithKind(value) && value.kind === 'todo';
 }
 
 export function isDropData(value: unknown): value is DropData {
@@ -89,7 +87,7 @@ export function pointerOf(event: DragMoveEvent | DragEndEvent): { x: number; y: 
 
 export function canDrop(dragged: Dragged, place: TodoPlace): boolean {
   // Repeating todos live on days only (FR-36).
-  return dragged.kind === 'todo' && !(place.kind === 'list' && dragged.item.seriesId !== undefined);
+  return !(place.kind === 'list' && dragged.item.seriesId !== undefined);
 }
 
 /** Makes a todo row draggable, and a drop position for others. */
@@ -125,19 +123,6 @@ export function useColumnDrop(place: TodoPlace, count: number) {
     data: { kind: 'column', place, count } satisfies DropData,
   });
   return drop.setNodeRef;
-}
-
-/** Makes a list's header the handle for dragging the list along the shelf (FR-24). */
-export function useListDrag(column: ListColumn, index: number) {
-  const drag = useDraggable({
-    id: `list:${column.list.id}`,
-    data: { kind: 'list', column, index } satisfies Dragged,
-  });
-  return {
-    ref: drag.setNodeRef,
-    ...drag.listeners,
-    'data-dragging': drag.isDragging || undefined,
-  };
 }
 
 /** True if the line showing where a todo will land belongs at `index` in `place`. */

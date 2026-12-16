@@ -132,7 +132,7 @@ Every requirement below is in v1 unless marked otherwise.
 | FR-21 | The shelf can be collapsed and expanded; its state is remembered. It is not resizable. |
 | FR-22 | First launch creates three lists, in order: Someday, Groceries, Wishlist. |
 | FR-23 | A "New list" control at the end of the row creates a list and puts its title in edit mode. |
-| FR-24 | Lists can be renamed inline, reordered by drag (and via a menu for keyboard and touch users), and deleted. Deleting a list deletes its todos, with undo. There is no limit on the number of lists. |
+| FR-24 | Lists can be renamed inline, reordered with their menu (Move left, Move right), and deleted. **Changed 16 December 2026:** lists are not draggable (was: reordered by drag and via a menu). Deleting a list deletes its todos, with undo. There is no limit on the number of lists. |
 | FR-25 | Todos in lists support everything in FR-10 to FR-15. |
 | FR-26 | Later (not v1): grouping lists into tabs. |
 

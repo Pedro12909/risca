@@ -254,6 +254,23 @@ test('lists: add, rename and delete with undo (FR-23, FR-24)', async ({ page }) 
   await expectTodos(page, 'Books', ['Dune']);
 });
 
+test('lists move with their menu, not by dragging (FR-24)', async ({ page }) => {
+  const names = () => page.locator('.list-name').allInnerTexts();
+  const header = await page.locator('.list-header', { hasText: 'Someday' }).boundingBox();
+  const target = await page.locator('.list-header', { hasText: 'Wishlist' }).boundingBox();
+  if (header === null || target === null) throw new Error('No lists');
+  await page.mouse.move(header.x + 20, header.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(target.x + 40, target.y + 10, { steps: 10 });
+  await expect(page.locator('.drag-overlay')).toHaveCount(0);
+  await page.mouse.up();
+  expect(await names()).toEqual(['Someday', 'Groceries', 'Wishlist']);
+
+  await page.getByRole('button', { name: 'Actions for list Someday' }).click();
+  await page.getByRole('menuitem', { name: 'Move right' }).click();
+  await expect.poll(names).toEqual(['Groceries', 'Someday', 'Wishlist']);
+});
+
 test('settings: dark theme and sinking done todos (FR-70, FR-72)', async ({ page }) => {
   await addTodo(page, /^Today/, 'First');
   await addTodo(page, /^Today/, 'Second');
