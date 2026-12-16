@@ -155,11 +155,13 @@ export class Planner {
 
   // Todos ------------------------------------------------------------------
 
-  /** Adds a todo at the bottom of a day or list (FR-12). Returns its id. */
-  addTodo(place: TodoPlace, text: string): Promise<Id> {
+  /**
+   * Adds a todo at the bottom of a day or list (FR-12). Returns its id.
+   * The UI may pass an id from `newId()` to know it before the save ends.
+   */
+  addTodo(place: TodoPlace, text: string, id: Id = this.newId()): Promise<Id> {
     return this.run(async () => {
       const clean = checkedText(text);
-      const id = this.newId();
       const order = await this.bottomKey(place);
       await this.perform([createTodo({ id, text: clean, place, order })], 'addTodo', clean);
       return id;
@@ -382,7 +384,8 @@ export class Planner {
     return this.history.perform(operations, { action, text });
   }
 
-  private newId(): Id {
+  /** A new record id. */
+  newId(): Id {
     return newId(this.clock, this.randomBytes);
   }
 

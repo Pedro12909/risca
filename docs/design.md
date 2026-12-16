@@ -5,7 +5,7 @@ The chosen direction is concept **"Margin"**: monochrome ink on warm paper, text
 ## Principles
 
 - Ink on paper. One ink colour, greys for secondary text, no accent colour.
-- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, with "+ Add" below them. Clicking an empty row starts a todo. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
+- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, and always at least one empty row. There is no "+ Add" button: clicking an empty row starts a todo on the first free row, and the first empty row is a button (labelled "Add a todo to …") for keyboard and screen-reader users. The row being typed in shows a dimmed circle, as does an empty row with keyboard focus. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
 - Today is a filled ink circle behind its date number. Other days show the number without a circle.
 - Done todos are struck through and turn the muted grey.
 - Lowercase wordmark "risca", weight 800.
@@ -19,7 +19,7 @@ Plain CSS custom properties (ADR-011). Values from the design mockups.
 | --- | --- | --- | --- |
 | `--bg` | `#F7F6F3` | `#151514` | Page background (warm paper) |
 | `--ink` | `#1C1B19` | `#ECE9E3` | Text, today circle, focus ring |
-| `--mute` | `#6B6862` | `#8F8B85` | Weekday names, done todos, secondary text, "+ Add" |
+| `--mute` | `#6B6862` | `#8F8B85` | Weekday names, done todos, secondary text |
 | `--soft` | `#EDEBE6` | `#242321` | Lists shelf, phone tab bar, button hover |
 | `--faint` | `#B9B6AF` | `#4A4844` | Decoration only; no text uses it yet |
 | `--focus-fill` | `--ink` at 14% | `--ink` at 14% | Behind an icon button or circle with keyboard focus |
@@ -27,7 +27,7 @@ Plain CSS custom properties (ADR-011). Values from the design mockups.
 
 Check every pair against WCAG 2.2 AA when implementing; `--faint` is for hints only, never for text the user must read.
 
-**Contrast changes made while implementing:** the mockups' light `--mute` (`#77746E`) is 4.31:1 on `--bg` and 3.91:1 on `--soft`, below AA for small text, so it is darkened to `#6B6862` (5.14:1 and 4.66:1). `--faint` is about 1.8:1 in both themes, so the "+ Add" buttons, which the user must read, use `--mute` instead (NFR-30).
+**Contrast changes made while implementing:** the mockups' light `--mute` (`#77746E`) is 4.31:1 on `--bg` and 3.91:1 on `--soft`, below AA for small text, so it is darkened to `#6B6862` (5.14:1 and 4.66:1). `--faint` is about 1.8:1 in both themes, so no text uses it (NFR-30).
 
 ## Type
 
@@ -44,16 +44,16 @@ Figtree, self-hosted, weights 400, 500, 600 and 800.
 ## Desktop layout (about 1440 px wide)
 
 - **Header:** wordmark on the left, then the month and year in muted text, then the navigation group: back 7 days, back 1 day, "Today", forward 1 day, forward 7 days. A light/dark toggle at the far right. Round 40 px buttons with a `--soft` hover.
-- **Week:** a 7-column grid, equal widths, 28 px gaps, 40 px side padding. Each column has the date header (circle or number plus weekday), the todos, then a muted "+ Add".
-- **Lists shelf:** a full-width band in `--soft` under the week. A "Lists" toggle with a chevron on the left folds it; "+ New list" on the right. Lists sit in the same 7-column grid as the days, each with a 15 px / 600 name, its todos and "+ Add".
+- **Week:** a 7-column grid, equal widths, 28 px gaps, 40 px side padding. Each column has the date header (circle or number plus weekday), the todos on ruled rows.
+- **Lists shelf:** a full-width band in `--soft` under the week. A "Lists" toggle with a chevron on the left folds it; "+ New list" on the right. Lists sit in the same 7-column grid as the days, each with a 15 px / 600 name and its todos on ruled rows.
 - Focus: never a box or outline (maintainer's choice, 16 December 2026). Keyboard focus stays visible, as WCAG 2.4.7 requires: text buttons get a 2 px ink underline, icon buttons a soft `--focus-fill` circle, checkboxes and radios a soft halo, menu items the `--soft` highlight. Text fields show only the text cursor.
 - Typing: Enter saves and moves down a row (into the next todo, or a new one after the last). Tab saves and moves to a new todo in the next day (Shift+Tab: previous day; on the shelf, the next or previous list). Escape cancels.
 
 ## Phone layout (390 × 844)
 
 - **Header:** wordmark and the theme toggle.
-- **Days tab:** one day. Date circle, weekday and the relative date line, then previous and next day buttons (44 px). Todos below, then "+ Add a todo". A muted hint at the bottom: "Swipe right to finish, left to push to tomorrow".
-- **Lists tab:** "Lists" heading, a row of pill buttons, one per list (the selected one filled with ink), a "+" pill for a new list, then the selected list's todos and "+ Add to <list>".
+- **Days tab:** one day. Date circle, weekday and the relative date line, then previous and next day buttons (44 px). Todos below on ruled rows. A muted hint at the bottom: "Swipe right to finish, left to push to tomorrow".
+- **Lists tab:** "Lists" heading, a row of pill buttons, one per list (the selected one filled with ink), a "+" pill for a new list, then the selected list's todos on ruled rows.
 - **Tab bar:** bottom, on `--soft`, two tabs "Days" and "Lists" with simple stroke icons, 64 px tall.
 - Touch targets are 44 px.
 

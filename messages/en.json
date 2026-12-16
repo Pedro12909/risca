@@ -17,10 +17,7 @@
   "today": "Today",
   "day_label_today": "Today, {date}",
 
-  "add_todo": "+ Add",
   "add_todo_to": "Add a todo to {column}",
-  "add_todo_phone": "+ Add a todo",
-  "add_to_list": "+ Add to {name}",
   "todo_input_label": "Todo text",
   "char_counter": "{count} of {max} characters",
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -12,6 +13,7 @@ import {
 import type { Item } from '../domain/columns';
 import { parseId } from '../domain/ids';
 import { addDays, startOfNextWeek } from '../domain/localDate';
+import { normalizeText } from '../domain/text';
 import type { TodoPlace } from '../domain/records';
 import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
@@ -83,12 +85,26 @@ export function TodoRow({
     );
   };
 
+  // The text just saved, shown at once while the database catches up, so
+  // the row never flashes its old text. It applies only while the stored
+  // text is still the one it replaced; any later change (such as an undo)
+  // shows the stored text again.
+  const [edited, setEdited] = useState<{ readonly text: string; readonly before: string } | null>(
+    null,
+  );
+  const shownText = edited !== null && item.text === edited.before ? edited.text : item.text;
+
   const saveText = async (text: string) => {
-    if (text.trim() === '') return remove(); // clearing the text deletes (FR-13)
-    if (text.trim() === item.text) return;
+    const clean = normalizeText(text);
+    if (clean === '') return remove(); // clearing the text deletes (FR-13)
+    if (clean === item.text) return;
     const scope = recurring ? await askScope('edit') : 'one';
     if (scope === null) return;
-    await perform({ action: 'editTodo', text }, () => planner.editText(item.ref, text, scope));
+    setEdited({ text: clean, before: item.text });
+    const saved = await perform({ action: 'editTodo', text: clean }, () =>
+      planner.editText(item.ref, clean, scope),
+    );
+    if (!saved) setEdited(null);
   };
 
   /** Saves the edit, then puts the cursor where the key asked for. */
@@ -146,13 +162,13 @@ export function TodoRow({
   if (editing) {
     return (
       <li className="todo" data-editing>
-        <span className="todo-check" aria-hidden="true">
+        <span className="todo-check" data-dim aria-hidden="true">
           <span className="box" />
         </span>
         <TodoInput
           mode="edit"
           label={m.todo_input_label()}
-          initialText={item.text}
+          initialText={shownText}
           onExit={onExit}
         />
       </li>
@@ -194,7 +210,7 @@ export function TodoRow({
             <span className="box" />
           </Checkbox>
           <button type="button" className="todo-text" onClick={() => setEditing(true)}>
-            <span className="todo-label">{item.text}</span>
+            <span className="todo-label">{shownText}</span>
             {recurring && (
               <span className="repeat-mark">
                 <span aria-hidden="true">↻</span>

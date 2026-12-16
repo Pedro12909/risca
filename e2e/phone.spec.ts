@@ -4,6 +4,11 @@ import type { Page } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
+/** A saved todo's row (not the copy shown while it saves), by its text. */
+function savedRow(page: Page, text: string): Locator {
+  return page.locator('.todo', { has: page.getByRole('checkbox', { name: `Done: ${text}` }) });
+}
+
 /** Swipes a row sideways with touch pointer events (FR-43). */
 async function swipe(row: Locator, distance: number) {
   const box = await row.boundingBox();
@@ -51,10 +56,10 @@ test('swipes a todo right to complete it and left to push it to tomorrow (FR-43)
   await addTodo(page, 'Swipe to finish');
   await addTodo(page, 'Swipe to tomorrow');
 
-  await swipe(page.locator('.todo', { hasText: 'Swipe to finish' }), 300);
+  await swipe(savedRow(page, 'Swipe to finish'), 300);
   await expect(page.getByRole('checkbox', { name: 'Done: Swipe to finish' })).toBeChecked();
 
-  await swipe(page.locator('.todo', { hasText: 'Swipe to tomorrow' }), -300);
+  await swipe(savedRow(page, 'Swipe to tomorrow'), -300);
   await expectShown(page, ['Swipe to finish']);
   await page.getByRole('button', { name: 'Next day' }).click();
   await expectShown(page, ['Swipe to tomorrow']);
@@ -62,7 +67,7 @@ test('swipes a todo right to complete it and left to push it to tomorrow (FR-43)
 
 test('a short swipe does nothing', async ({ page }) => {
   await addTodo(page, 'Barely moved');
-  await swipe(page.locator('.todo', { hasText: 'Barely moved' }), 60);
+  await swipe(savedRow(page, 'Barely moved'), 60);
   await expect(page.getByRole('checkbox', { name: 'Done: Barely moved' })).not.toBeChecked();
 });
 

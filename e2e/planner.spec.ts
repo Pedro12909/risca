@@ -93,6 +93,25 @@ test('Enter moves down a row and Tab moves to the next day', async ({ page }) =>
   await expectTodos(page, /Thursday/, ['Delta']);
 });
 
+test('Enter shows the saved text at once, without a blink', async ({ page }) => {
+  const labels = column(page, /^Today/).locator('.todo-label');
+  await column(page, /^Today/)
+    .getByRole('button', { name: /^Add a todo to/ })
+    .click();
+  await page.keyboard.type('Instant');
+  await page.keyboard.press('Enter');
+  // Read straight away, not polled: the row must already be there.
+  expect(await labels.allInnerTexts()).toEqual(['Instant']);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Instant', exact: true }).click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('Changed');
+  await page.keyboard.press('Enter');
+  expect(await labels.allInnerTexts()).toEqual(['Changed']);
+  await expectTodos(page, /^Today/, ['Changed']);
+});
+
 test('Tab from the last visible day moves the window', async ({ page }) => {
   await column(page, /Tuesday, 22 December/)
     .getByRole('button', { name: /^Add a todo to/ })

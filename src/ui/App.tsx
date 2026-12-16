@@ -120,8 +120,10 @@ export function App({ planner, repository }: AppProps) {
         const text = describe(description);
         announce(text);
         if (options?.toast) setToast({ text, undo: true, id: Date.now() });
+        return true;
       } catch (error) {
         showError(error);
+        return false;
       }
     },
     [announce, showError],

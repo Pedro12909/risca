@@ -119,12 +119,7 @@ function PhoneDay({
           <Icon name="chevronRight" />
         </Button>
       </div>
-      <TodoColumn
-        place={{ kind: 'day', date }}
-        items={column?.items ?? []}
-        name={name}
-        addLabel={m.add_todo_phone()}
-      />
+      <TodoColumn place={{ kind: 'day', date }} items={column?.items ?? []} name={name} />
       <p className="swipe-hint">{m.swipe_hint()}</p>
     </main>
   );
@@ -176,7 +171,6 @@ function PhoneLists({ lists }: { readonly lists: readonly ListColumn[] }) {
           count={lists.length}
           startRenaming={selected.list.id === renamingId}
           onRenamed={() => setRenamingId(null)}
-          addLabel={m.add_to_list({ name: selected.list.name })}
         />
       )}
     </main>

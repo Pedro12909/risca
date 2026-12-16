@@ -20,13 +20,13 @@ export interface AppContextValue {
   /**
    * Runs a planner command, then announces it to screen readers (NFR-32).
    * With `toast`, it also shows an Undo toast (FR-15). Errors are shown,
-   * never thrown.
+   * never thrown; the result says whether the command succeeded.
    */
   readonly perform: (
     description: ActionDescription,
     command: () => Promise<unknown>,
     options?: { readonly toast?: boolean },
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   readonly undo: () => void;
   readonly redo: () => void;
 

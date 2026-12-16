@@ -23,8 +23,6 @@ interface ListColumnViewProps {
   /** Starts with the name in edit mode, for a list just made (FR-23). */
   readonly startRenaming?: boolean;
   readonly onRenamed?: () => void;
-  /** The text of the "add" button, if not the default "+ Add". */
-  readonly addLabel?: string;
 }
 
 /** One list on the shelf: its name, its menu, then its todos (FR-24, FR-25). */
@@ -34,7 +32,6 @@ export function ListColumnView({
   count,
   startRenaming = false,
   onRenamed,
-  addLabel,
 }: ListColumnViewProps) {
   const { planner, perform } = useApp();
   const { list } = column;
@@ -107,12 +104,7 @@ export function ListColumnView({
           </Popover>
         </MenuTrigger>
       </div>
-      <TodoColumn
-        place={{ kind: 'list', listId: list.id }}
-        items={column.items}
-        name={list.name}
-        addLabel={addLabel}
-      />
+      <TodoColumn place={{ kind: 'list', listId: list.id }} items={column.items} name={list.name} />
     </section>
   );
 }
