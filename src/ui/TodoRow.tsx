@@ -17,6 +17,7 @@ import type { TodoPlace } from '../domain/records';
 import { m } from '../paraglide/messages.js';
 import { useApp } from './context';
 import { useTodoDrag } from './drag';
+import { useRowSwipe } from './swipe';
 import { Icon } from './icons';
 import { TodoInput } from './TodoInput';
 
@@ -36,6 +37,24 @@ export function TodoRow({ item, place, index, count, dropLineAbove = false }: To
   const { planner, perform, askScope, today, lists } = app;
   const [editing, setEditing] = useState(false);
   const dragProps = useTodoDrag(item, place, index, editing);
+
+  // Touch: swipe right to complete, left to push to the next day (FR-43).
+  const nextDay = addDays(place.kind === 'day' ? place.date : today, 1);
+  const swipe = useRowSwipe({
+    enabled: !editing,
+    onSwipeRight: () =>
+      void perform(
+        { action: item.done ? 'uncompleteTodo' : 'completeTodo', text: item.text },
+        () => planner.setDone(item.ref, !item.done),
+        { toast: true },
+      ),
+    onSwipeLeft: () =>
+      void perform(
+        { action: 'moveTodo', text: item.text },
+        () => planner.moveTodoTo(item.ref, { kind: 'day', date: nextDay }),
+        { toast: true },
+      ),
+  });
   const recurring = item.seriesId !== undefined;
 
   const toggleDone = () =>
@@ -117,82 +136,105 @@ export function TodoRow({ item, place, index, count, dropLineAbove = false }: To
   return (
     <>
       {dropLineAbove && <li className="drop-line" aria-hidden="true" />}
-      <li className="todo" data-done={item.done || undefined} {...dragProps}>
-        <Checkbox
-          className="todo-check"
-          isSelected={item.done}
-          onChange={() => void toggleDone()}
-          aria-label={m.todo_done_label({ text: item.text })}
+      <li
+        className="todo"
+        data-done={item.done || undefined}
+        data-swiping={swipe.offset !== 0 || undefined}
+        {...dragProps}
+        {...swipe.handlers}
+      >
+        {swipe.offset !== 0 && (
+          <div
+            className="swipe-under"
+            data-side={swipe.offset > 0 ? 'done' : 'tomorrow'}
+            data-ready={Math.abs(swipe.ratio) >= 1 || undefined}
+            aria-hidden="true"
+          >
+            {swipe.offset > 0 ? m.swipe_done() : m.swipe_tomorrow()}
+          </div>
+        )}
+        <div
+          className="todo-content"
+          style={
+            swipe.offset === 0 ? undefined : { transform: `translateX(${String(swipe.offset)}px)` }
+          }
         >
-          <span className="box" />
-        </Checkbox>
-        <button type="button" className="todo-text" onClick={() => setEditing(true)}>
-          {item.text}
-          {recurring && (
-            <span className="repeat-mark">
-              <span aria-hidden="true">↻</span>
-              <span className="visually-hidden">{`, ${m.todo_repeats()}`}</span>
-            </span>
-          )}
-        </button>
-        <MenuTrigger>
-          <Button className="todo-menu-button" aria-label={m.todo_actions({ text: item.text })}>
-            <Icon name="more" />
-          </Button>
-          <Popover className="popover" placement="bottom end">
-            <Menu className="menu" onAction={onMenuAction}>
-              <MenuItem id="edit" className="menu-item">
-                {m.todo_edit()}
-              </MenuItem>
-              <SubmenuTrigger>
-                <MenuItem id="move" className="menu-item">
-                  {m.todo_move_to()}
-                  <Icon name="chevronRight" />
+          <Checkbox
+            className="todo-check"
+            isSelected={item.done}
+            onChange={() => void toggleDone()}
+            aria-label={m.todo_done_label({ text: item.text })}
+          >
+            <span className="box" />
+          </Checkbox>
+          <button type="button" className="todo-text" onClick={() => setEditing(true)}>
+            {item.text}
+            {recurring && (
+              <span className="repeat-mark">
+                <span aria-hidden="true">↻</span>
+                <span className="visually-hidden">{`, ${m.todo_repeats()}`}</span>
+              </span>
+            )}
+          </button>
+          <MenuTrigger>
+            <Button className="todo-menu-button" aria-label={m.todo_actions({ text: item.text })}>
+              <Icon name="more" />
+            </Button>
+            <Popover className="popover" placement="bottom end">
+              <Menu className="menu" onAction={onMenuAction}>
+                <MenuItem id="edit" className="menu-item">
+                  {m.todo_edit()}
                 </MenuItem>
-                <Popover className="popover" placement="end top">
-                  <Menu className="menu" onAction={onMoveAction}>
-                    <MenuItem id="today" className="menu-item">
-                      {m.todo_move_today()}
-                    </MenuItem>
-                    <MenuItem id="tomorrow" className="menu-item">
-                      {m.todo_move_tomorrow()}
-                    </MenuItem>
-                    <MenuItem id="nextWeek" className="menu-item">
-                      {m.todo_move_next_week()}
-                    </MenuItem>
-                    {lists.length > 0 && <Separator className="menu-separator" />}
-                    {lists.map(({ list }) => (
-                      <MenuItem
-                        key={list.id}
-                        id={list.id}
-                        className="menu-item"
-                        // Repeating todos live on days only (FR-36).
-                        isDisabled={
-                          recurring || (place.kind === 'list' && place.listId === list.id)
-                        }
-                      >
-                        {list.name}
+                <SubmenuTrigger>
+                  <MenuItem id="move" className="menu-item">
+                    {m.todo_move_to()}
+                    <Icon name="chevronRight" />
+                  </MenuItem>
+                  <Popover className="popover" placement="end top">
+                    <Menu className="menu" onAction={onMoveAction}>
+                      <MenuItem id="today" className="menu-item">
+                        {m.todo_move_today()}
                       </MenuItem>
-                    ))}
-                  </Menu>
-                </Popover>
-              </SubmenuTrigger>
-              <MenuItem id="up" className="menu-item" isDisabled={index === 0}>
-                {m.todo_move_up()}
-              </MenuItem>
-              <MenuItem id="down" className="menu-item" isDisabled={index >= count - 1}>
-                {m.todo_move_down()}
-              </MenuItem>
-              <MenuItem id="repeat" className="menu-item" isDisabled={place.kind === 'list'}>
-                {m.todo_repeat()}
-              </MenuItem>
-              <Separator className="menu-separator" />
-              <MenuItem id="delete" className="menu-item" data-danger>
-                {m.todo_delete()}
-              </MenuItem>
-            </Menu>
-          </Popover>
-        </MenuTrigger>
+                      <MenuItem id="tomorrow" className="menu-item">
+                        {m.todo_move_tomorrow()}
+                      </MenuItem>
+                      <MenuItem id="nextWeek" className="menu-item">
+                        {m.todo_move_next_week()}
+                      </MenuItem>
+                      {lists.length > 0 && <Separator className="menu-separator" />}
+                      {lists.map(({ list }) => (
+                        <MenuItem
+                          key={list.id}
+                          id={list.id}
+                          className="menu-item"
+                          // Repeating todos live on days only (FR-36).
+                          isDisabled={
+                            recurring || (place.kind === 'list' && place.listId === list.id)
+                          }
+                        >
+                          {list.name}
+                        </MenuItem>
+                      ))}
+                    </Menu>
+                  </Popover>
+                </SubmenuTrigger>
+                <MenuItem id="up" className="menu-item" isDisabled={index === 0}>
+                  {m.todo_move_up()}
+                </MenuItem>
+                <MenuItem id="down" className="menu-item" isDisabled={index >= count - 1}>
+                  {m.todo_move_down()}
+                </MenuItem>
+                <MenuItem id="repeat" className="menu-item" isDisabled={place.kind === 'list'}>
+                  {m.todo_repeat()}
+                </MenuItem>
+                <Separator className="menu-separator" />
+                <MenuItem id="delete" className="menu-item" data-danger>
+                  {m.todo_delete()}
+                </MenuItem>
+              </Menu>
+            </Popover>
+          </MenuTrigger>
+        </div>
       </li>
     </>
   );

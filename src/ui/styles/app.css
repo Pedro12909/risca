@@ -260,6 +260,42 @@ button {
   opacity: 0.4;
 }
 
+.todo-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--bg);
+}
+
+.todo[data-swiping] {
+  overflow: hidden;
+}
+
+/* The action under a swiped todo (FR-43): its label, and its colour once
+   the swipe has gone far enough to act. */
+.swipe-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.swipe-under[data-side='tomorrow'] {
+  justify-content: flex-end;
+}
+
+.swipe-under[data-ready] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
 .todo-check {
   flex: none;
   width: 24px;
@@ -725,4 +761,154 @@ kbd {
   max-width: 480px;
   margin: 20vh auto;
   padding: 24px;
+}
+
+/* Phone layout (FR-60, FR-61, docs/design.md) ---------------------------- */
+
+.phone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  --side: 20px;
+}
+
+.phone .todo-text,
+.phone .todo-input input {
+  font-size: 17px;
+  line-height: 1.4;
+  padding: 11px 0;
+}
+
+.phone .todo-check,
+.phone .todo-menu-button {
+  height: 47px;
+  width: 44px;
+}
+
+.phone .add-button {
+  min-height: 44px;
+  padding-left: 52px;
+  font-size: 17px;
+}
+
+.phone .todo-row-input {
+  padding-left: 52px;
+}
+
+.phone-day,
+.phone-lists {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--side) 16px;
+  touch-action: pan-y;
+}
+
+.phone-day-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.phone-day-header .date-number {
+  font-size: 26px;
+  min-width: 56px;
+  height: 56px;
+}
+
+.phone-day-header .date-number[data-today] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.phone-weekday {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-relative {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.phone-nav {
+  width: 44px;
+  height: 44px;
+}
+
+.swipe-hint {
+  color: var(--mute);
+  font-size: 14px;
+  text-align: center;
+  margin: 24px 0 0;
+}
+
+.phone-lists-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.pill {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pill[data-selected] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tab-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  background: var(--soft);
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: content-box;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.tab[data-selected] {
+  color: var(--ink);
+}
+
+@media (max-width: 639px) {
+  .header {
+    padding: 14px 20px 6px;
+  }
+
+  .wordmark {
+    font-size: 20px;
+  }
 }
