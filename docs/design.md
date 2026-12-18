@@ -5,7 +5,7 @@ The chosen direction is concept **"Margin"**: monochrome ink on warm paper, text
 ## Principles
 
 - Ink on paper. One ink colour, greys for secondary text, no accent colour.
-- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, and always at least one empty row. There is no "+ Add" button: clicking an empty row starts a todo on the first free row, and the first empty row is a button (labelled "Add a todo to …") for keyboard and screen-reader users. The row being typed in shows a dimmed circle, as does an empty row with keyboard focus. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
+- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, and always at least one empty row. There is no "+ Add" button: clicking an empty row starts a todo on the first free row, and the first empty row is a button (labelled "Add a todo to …") for keyboard and screen-reader users. The ruled line starts where the text starts; the checkbox sits in a gutter to its left, and shows only on hover, with keyboard focus, or on touch screens (which have no hover). The row being typed in shows a dimmed circle, as does an empty row with keyboard focus. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
 - Today is a filled ink circle behind its date number. Other days show the number without a circle.
 - Done todos are struck through and turn the muted grey.
 - Lowercase wordmark "risca", weight 800.
@@ -35,7 +35,7 @@ Figtree, self-hosted, weights 400, 500, 600 and 800.
 
 | Element | Desktop | Phone |
 | --- | --- | --- |
-| Todo text | 16 px, line height 1.45, 5 px vertical padding | 17 px, line height 1.4, 11 px vertical padding |
+| Todo text | 15 px, line height 1.45, 5 px vertical padding | 16 px, line height 1.4, 11 px vertical padding |
 | Date number | 22 px / 600 in a 46 px circle | 26 px / 600 in a 56 px circle |
 | Weekday | 14 px / 500, muted | 24 px / 600, with a muted 14 px line below ("Today, 13 December") |
 | List name | 15 px / 600 | Pill buttons, 15 px / 500 |

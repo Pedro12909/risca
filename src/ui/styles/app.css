@@ -90,8 +90,15 @@ button {
 /* App frame ------------------------------------------------------------- */
 
 .app {
-  /* The height of a one-line todo row: 16 px text at 1.45, 5 px padding each side, 1 px rule. */
-  --row-height: 34px;
+  /* Todo rows (docs/design.md): 15 px text at 1.45 with 5 px padding each
+     side, plus the 1 px rule. The checkbox sits in a gutter left of the
+     rule, so the line starts where the text starts. */
+  --text-size: 15px;
+  --line-height: 1.45;
+  --row-padding: 5px;
+  --row-height: 33px;
+  --check-height: 32px;
+  --gutter: 32px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -240,7 +247,7 @@ button {
 /* Where a dragged todo will land (FR-40). */
 .drop-line {
   height: 2px;
-  margin: -1px 0 -1px 32px;
+  margin: -1px 0 -1px var(--gutter);
   background: var(--ink);
   border-radius: 1px;
   list-style: none;
@@ -316,7 +323,7 @@ button {
 .todo-check {
   flex: none;
   width: 24px;
-  height: 31px;
+  height: var(--check-height);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -354,9 +361,9 @@ button {
   flex: 1;
   min-width: 0;
   text-align: left;
-  font-size: 16px;
-  line-height: 1.45;
-  padding: 5px 0;
+  font-size: var(--text-size);
+  line-height: var(--line-height);
+  padding: var(--row-padding) 0;
   overflow-wrap: anywhere;
   cursor: text;
   /* Pressing and moving to drag must not select the text. */
@@ -379,7 +386,7 @@ button {
 .todo-menu-button {
   flex: none;
   width: 28px;
-  height: 31px;
+  height: var(--check-height);
   border-radius: var(--radius);
   color: var(--mute);
   opacity: 0;
@@ -411,9 +418,9 @@ button {
   width: 100%;
   border: 0;
   background: transparent;
-  padding: 5px 0;
-  font-size: 16px;
-  line-height: 1.45;
+  padding: var(--row-padding) 0;
+  font-size: var(--text-size);
+  line-height: var(--line-height);
   border-radius: var(--radius);
 }
 
@@ -437,11 +444,44 @@ button {
 }
 
 /* Ruled rows, like a notebook page: a thin line under every row, filled
-   or empty (docs/design.md). */
+   or empty. It starts after the checkbox gutter (docs/design.md). */
 .todo,
 .todo-row-input,
 .empty-row {
-  border-bottom: 1px solid var(--rule);
+  position: relative;
+  padding-bottom: 1px;
+}
+
+.todo::after,
+.todo-row-input::after,
+.empty-row::after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+/* The checkbox shows on hover, with keyboard focus, and on the row being
+   typed in. Touch screens have no hover, so there it always shows. */
+.todo .todo-check {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.todo:hover .todo-check,
+.todo .todo-check[data-focus-visible],
+.todo .todo-check[data-dim] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .todo .todo-check {
+    opacity: 1;
+  }
 }
 
 .empty-row {
@@ -821,20 +861,17 @@ kbd {
   display: flex;
   flex-direction: column;
   --side: 20px;
-  /* 17 px text at 1.4, 11 px padding each side, 1 px rule. */
-  --row-height: 47px;
-}
-
-.phone .todo-text,
-.phone .todo-input input {
-  font-size: 17px;
-  line-height: 1.4;
-  padding: 11px 0;
+  /* 16 px text at 1.4, 11 px padding each side, 1 px rule; 44 px targets. */
+  --text-size: 16px;
+  --line-height: 1.4;
+  --row-padding: 11px;
+  --row-height: 46px;
+  --check-height: 45px;
+  --gutter: 52px;
 }
 
 .phone .todo-check,
 .phone .todo-menu-button {
-  height: 47px;
   width: 44px;
 }
 
