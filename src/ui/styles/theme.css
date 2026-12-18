@@ -12,6 +12,8 @@
   /* The notebook lines under each row: translucent ink, so they look the
      same on the page and on the lists shelf. Decoration only. */
   --rule: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* The background behind todo rows; the lists shelf sets its own. */
+  --surface: var(--bg);
   /* Behind an icon button or circle with keyboard focus; never a box. */
   --focus-fill: color-mix(in srgb, var(--ink) 14%, transparent);
   --danger: #a1301f;

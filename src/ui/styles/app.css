@@ -278,7 +278,12 @@ button {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  background: var(--bg);
+}
+
+/* While a row is swiped, its content covers the action label under it, so
+   it needs the colour of the surface behind it (page or lists shelf). */
+.todo[data-swiping] .todo-content {
+  background: var(--surface);
 }
 
 .todo[data-swiping] {
@@ -354,6 +359,9 @@ button {
   padding: 5px 0;
   overflow-wrap: anywhere;
   cursor: text;
+  /* Pressing and moving to drag must not select the text. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .todo[data-done] .todo-text {
@@ -465,6 +473,7 @@ button {
 /* Lists shelf ------------------------------------------------------------ */
 
 .shelf {
+  --surface: var(--soft);
   background: var(--soft);
   padding: 16px var(--side) 28px;
 }
