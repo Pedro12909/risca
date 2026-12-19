@@ -98,6 +98,8 @@
   "shortcut_undo": "Undo",
   "shortcut_redo": "Redo",
   "shortcut_help": "Show this help",
+  "shortcut_actions_keys": "Right-click, or Shift + F10",
+  "shortcut_actions": "A todo's actions: move, repeat, delete",
   "shortcuts_note": "Shortcuts are off while you type in a todo.",
 
   "undo": "Undo",

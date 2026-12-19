@@ -310,6 +310,7 @@ export function ShortcutsDialog({ onClose }: { readonly onClose: () => void }) {
     ['T', m.shortcut_today()],
     [`${mod} + Z`, m.shortcut_undo()],
     [`${mod} + Shift + Z`, m.shortcut_redo()],
+    [m.shortcut_actions_keys(), m.shortcut_actions()],
     ['?', m.shortcut_help()],
   ];
   return (

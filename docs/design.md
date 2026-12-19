@@ -5,7 +5,7 @@ The chosen direction is concept **"Margin"**: monochrome ink on warm paper, text
 ## Principles
 
 - Ink on paper. One ink colour, greys for secondary text, no accent colour.
-- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, and always at least one empty row. There is no "+ Add" button: clicking an empty row starts a todo on the first free row, and the first empty row is a button (labelled "Add a todo to …") for keyboard and screen-reader users. The ruled line starts where the text starts; the checkbox sits in a gutter to its left, and shows only on hover, with keyboard focus, or on touch screens (which have no hover). A hovered todo gets a faint ink tint (`--hover-tint`, ink at 4%) behind its text area and shows the grab cursor; the text cursor appears only while editing. The row being typed in shows a dimmed circle, as does an empty row with keyboard focus. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
+- Thin ruled rows, like a notebook page: every day shows at least 10 rows (lists 6), filled or empty, and always at least one empty row. There is no "+ Add" button: clicking an empty row starts a todo on the first free row, and the first empty row is a button (labelled "Add a todo to …") for keyboard and screen-reader users. The ruled line starts where the text starts; the checkbox sits in a gutter to its left, and shows only on hover, with keyboard focus, or on touch screens (which have no hover). A hovered todo's text eases 3 px to the right and shows the grab cursor; the text cursor appears only while editing. Rows have no visible menu button: a right-click (or the Menu key or Shift+F10 on a focused todo) opens its actions. Touch screens, which have no right-click, keep a "⋯" button. The row being typed in shows a dimmed circle, as does an empty row with keyboard focus. No borders or cards; whitespace separates days. (Changed from "no ruled rows" by the maintainer on 16 December 2026.)
 - Today is a filled ink circle behind its date number. Other days show the number without a circle.
 - Done todos are struck through and turn the muted grey.
 - Lowercase wordmark "risca", weight 800.
@@ -23,7 +23,6 @@ Plain CSS custom properties (ADR-011). Values from the design mockups.
 | `--soft` | `#EDEBE6` | `#242321` | Lists shelf, phone tab bar, button hover |
 | `--faint` | `#B9B6AF` | `#4A4844` | Decoration only; no text uses it yet |
 | `--focus-fill` | `--ink` at 14% | `--ink` at 14% | Behind an icon button or circle with keyboard focus |
-| `--hover-tint` | `--ink` at 4% | `--ink` at 4% | Behind a hovered todo |
 | `--rule` | `--ink` at 10% | `--ink` at 10% | The ruled line under each row; translucent so it reads the same on the page and the shelf |
 
 Check every pair against WCAG 2.2 AA when implementing; `--faint` is for hints only, never for text the user must read.

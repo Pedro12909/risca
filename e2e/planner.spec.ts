@@ -231,7 +231,10 @@ test('makes a todo repeat every day (FR-30, FR-31)', async ({ page }) => {
   }
 
   // Deleting one occurrence asks which ones (FR-35).
-  await page.getByRole('button', { name: 'Actions for Stretch' }).nth(1).click();
+  await page
+    .getByRole('button', { name: /^Stretch/ })
+    .nth(1)
+    .click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Delete' }).click();
   await page.getByRole('button', { name: 'This one' }).click();
   await expectTodos(page, /Thursday/, []);
@@ -269,6 +272,19 @@ test('lists move with their menu, not by dragging (FR-24)', async ({ page }) => 
   await page.getByRole('button', { name: 'Actions for list Someday' }).click();
   await page.getByRole('menuitem', { name: 'Move right' }).click();
   await expect.poll(names).toEqual(['Groceries', 'Someday', 'Wishlist']);
+});
+
+test('a todo has no visible menu button; its actions open from the keyboard too', async ({
+  page,
+}) => {
+  await addTodo(page, /^Today/, 'Quiet row');
+  await expect(page.getByRole('button', { name: 'Actions for Quiet row' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Quiet row', exact: true }).focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toHaveCount(0);
 });
 
 test('settings: dark theme and sinking done todos (FR-70, FR-72)', async ({ page }) => {

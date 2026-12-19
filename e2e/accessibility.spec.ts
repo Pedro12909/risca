@@ -30,7 +30,7 @@ test('the week has no violations in the dark theme', async ({ page }) => {
 });
 
 test('an open todo menu has no violations', async ({ page }) => {
-  await page.getByRole('button', { name: 'Actions for Buy milk' }).click();
+  await page.getByRole('button', { name: 'Buy milk', exact: true }).click({ button: 'right' });
   await expect(page.getByRole('menu')).toBeVisible();
   await expectNoViolations(page);
 });

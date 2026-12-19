@@ -52,9 +52,9 @@ export async function toggleDone(page: Page, text: string): Promise<void> {
   await expect(checkbox).toBeChecked({ checked: !wasChecked });
 }
 
-/** Opens a todo's menu and picks an item, with an optional submenu item. */
+/** Opens a todo's actions with a right-click and picks an item, with an optional submenu item. */
 export async function todoMenu(page: Page, text: string, item: string, subitem?: string) {
-  await page.getByRole('button', { name: `Actions for ${text}` }).click();
+  await page.getByRole('button', { name: text, exact: true }).click({ button: 'right' });
   await page.getByRole('menuitem', { name: item, exact: true }).click();
   if (subitem !== undefined) {
     await page.getByRole('menuitem', { name: subitem, exact: true }).click();

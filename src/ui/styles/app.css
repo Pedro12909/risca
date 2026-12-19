@@ -466,26 +466,24 @@ button {
   pointer-events: none;
 }
 
-/* A faint tint behind a hovered todo's text, from where the line starts.
-   Not on the row being edited, nor on touch screens, which have no hover. */
-.todo::before {
-  content: '';
-  position: absolute;
-  left: var(--gutter);
-  right: 0;
-  top: 0;
-  bottom: 1px;
-  border-radius: 2px;
-  background: var(--hover-tint);
-  opacity: 0;
-  transition: opacity var(--fade);
-  pointer-events: none;
+/* Hovering a todo eases its text a little to the right: it can be picked
+   up. Not on the row being edited, nor on touch screens. */
+.todo-text {
+  transition: transform var(--fade);
 }
 
 @media (hover: hover) {
-  .todo:not([data-editing], [aria-hidden]):hover::before {
-    opacity: 1;
+  .todo:not([data-editing], [aria-hidden]):hover .todo-text {
+    transform: translateX(3px);
   }
+}
+
+/* The point a right-click menu opens from. */
+.menu-anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
 /* The checkbox shows on hover, with keyboard focus, and on the row being

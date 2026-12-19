@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import {
   Button,
   Checkbox,
@@ -22,6 +22,7 @@ import { useRowSwipe } from './swipe';
 import { Icon } from './icons';
 import { placeKey } from './placeKey';
 import { TodoInput, type InputExit } from './TodoInput';
+import { useMediaQuery } from './hooks';
 
 interface TodoRowProps {
   readonly item: Item;
@@ -35,7 +36,11 @@ interface TodoRowProps {
   readonly nextKey?: string | null;
 }
 
-/** One todo: checkbox, text that edits inline, and its actions menu. */
+/**
+ * One todo: checkbox, and text that edits inline. Its actions open with a
+ * right-click, or the Menu key or Shift+F10 when the text has focus; touch
+ * screens, which have no right-click, show a "⋯" button instead.
+ */
 export function TodoRow({
   item,
   place,
@@ -131,6 +136,24 @@ export function TodoRow({
       planner.moveTodo(item.ref, place, index + step),
     );
 
+  // The actions menu: open at the pointer (right-click) or under the text
+  // (keyboard). On touch screens it opens from the "⋯" button instead.
+  const isTouch = useMediaQuery('(hover: none)');
+  const [menuAt, setMenuAt] = useState<{ readonly x: number; readonly y: number } | null>(null);
+  const menuAnchor = useRef<HTMLSpanElement>(null);
+
+  const openMenuAtPointer = (event: MouseEvent) => {
+    event.preventDefault();
+    setMenuAt({ x: event.clientX, y: event.clientY });
+  };
+
+  const openMenuFromKeyboard = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+    event.preventDefault();
+    const box = event.currentTarget.getBoundingClientRect();
+    setMenuAt({ x: box.left, y: box.bottom });
+  };
+
   const onMenuAction = (key: Key) => {
     switch (key) {
       case 'edit':
@@ -159,6 +182,72 @@ export function TodoRow({
     else void moveTo({ kind: 'list', listId: parseId(String(key)) });
   };
 
+  /** The actions, for both ways of opening them; `close` hides the menu after one is picked. */
+  const actionsMenu = (close: () => void) => (
+    <Menu
+      className="menu"
+      autoFocus="first"
+      onAction={(key) => {
+        close();
+        onMenuAction(key);
+      }}
+    >
+      <MenuItem id="edit" className="menu-item">
+        {m.todo_edit()}
+      </MenuItem>
+      <SubmenuTrigger>
+        <MenuItem id="move" className="menu-item">
+          {m.todo_move_to()}
+          <Icon name="chevronRight" />
+        </MenuItem>
+        <Popover className="popover" placement="end top">
+          <Menu
+            className="menu"
+            onAction={(key) => {
+              close();
+              onMoveAction(key);
+            }}
+          >
+            <MenuItem id="today" className="menu-item">
+              {m.todo_move_today()}
+            </MenuItem>
+            <MenuItem id="tomorrow" className="menu-item">
+              {m.todo_move_tomorrow()}
+            </MenuItem>
+            <MenuItem id="nextWeek" className="menu-item">
+              {m.todo_move_next_week()}
+            </MenuItem>
+            {lists.length > 0 && <Separator className="menu-separator" />}
+            {lists.map(({ list }) => (
+              <MenuItem
+                key={list.id}
+                id={list.id}
+                className="menu-item"
+                // Repeating todos live on days only (FR-36).
+                isDisabled={recurring || (place.kind === 'list' && place.listId === list.id)}
+              >
+                {list.name}
+              </MenuItem>
+            ))}
+          </Menu>
+        </Popover>
+      </SubmenuTrigger>
+      <MenuItem id="up" className="menu-item" isDisabled={index === 0}>
+        {m.todo_move_up()}
+      </MenuItem>
+      <MenuItem id="down" className="menu-item" isDisabled={index >= count - 1}>
+        {m.todo_move_down()}
+      </MenuItem>
+      <MenuItem id="repeat" className="menu-item" isDisabled={place.kind === 'list'}>
+        {m.todo_repeat()}
+      </MenuItem>
+      <Separator className="menu-separator" />
+      <MenuItem id="delete" className="menu-item" data-danger>
+        {m.todo_delete()}
+      </MenuItem>
+    </Menu>
+  );
+
   if (editing) {
     return (
       <li className="todo" data-editing>
@@ -182,6 +271,7 @@ export function TodoRow({
         className="todo"
         data-done={item.done || undefined}
         data-swiping={swipe.offset !== 0 || undefined}
+        onContextMenu={openMenuAtPointer}
         {...dragProps}
         {...swipe.handlers}
       >
@@ -209,7 +299,13 @@ export function TodoRow({
           >
             <span className="box" />
           </Checkbox>
-          <button type="button" className="todo-text" onClick={() => setEditing(true)}>
+          <button
+            type="button"
+            className="todo-text"
+            aria-keyshortcuts="Shift+F10"
+            onClick={() => setEditing(true)}
+            onKeyDown={openMenuFromKeyboard}
+          >
             <span className="todo-label">{shownText}</span>
             {recurring && (
               <span className="repeat-mark">
@@ -218,64 +314,33 @@ export function TodoRow({
               </span>
             )}
           </button>
-          <MenuTrigger>
-            <Button className="todo-menu-button" aria-label={m.todo_actions({ text: item.text })}>
-              <Icon name="more" />
-            </Button>
-            <Popover className="popover" placement="bottom end">
-              <Menu className="menu" onAction={onMenuAction}>
-                <MenuItem id="edit" className="menu-item">
-                  {m.todo_edit()}
-                </MenuItem>
-                <SubmenuTrigger>
-                  <MenuItem id="move" className="menu-item">
-                    {m.todo_move_to()}
-                    <Icon name="chevronRight" />
-                  </MenuItem>
-                  <Popover className="popover" placement="end top">
-                    <Menu className="menu" onAction={onMoveAction}>
-                      <MenuItem id="today" className="menu-item">
-                        {m.todo_move_today()}
-                      </MenuItem>
-                      <MenuItem id="tomorrow" className="menu-item">
-                        {m.todo_move_tomorrow()}
-                      </MenuItem>
-                      <MenuItem id="nextWeek" className="menu-item">
-                        {m.todo_move_next_week()}
-                      </MenuItem>
-                      {lists.length > 0 && <Separator className="menu-separator" />}
-                      {lists.map(({ list }) => (
-                        <MenuItem
-                          key={list.id}
-                          id={list.id}
-                          className="menu-item"
-                          // Repeating todos live on days only (FR-36).
-                          isDisabled={
-                            recurring || (place.kind === 'list' && place.listId === list.id)
-                          }
-                        >
-                          {list.name}
-                        </MenuItem>
-                      ))}
-                    </Menu>
-                  </Popover>
-                </SubmenuTrigger>
-                <MenuItem id="up" className="menu-item" isDisabled={index === 0}>
-                  {m.todo_move_up()}
-                </MenuItem>
-                <MenuItem id="down" className="menu-item" isDisabled={index >= count - 1}>
-                  {m.todo_move_down()}
-                </MenuItem>
-                <MenuItem id="repeat" className="menu-item" isDisabled={place.kind === 'list'}>
-                  {m.todo_repeat()}
-                </MenuItem>
-                <Separator className="menu-separator" />
-                <MenuItem id="delete" className="menu-item" data-danger>
-                  {m.todo_delete()}
-                </MenuItem>
-              </Menu>
-            </Popover>
-          </MenuTrigger>
+          {isTouch && (
+            <MenuTrigger>
+              <Button className="todo-menu-button" aria-label={m.todo_actions({ text: item.text })}>
+                <Icon name="more" />
+              </Button>
+              <Popover className="popover" placement="bottom end">
+                {actionsMenu(() => undefined)}
+              </Popover>
+            </MenuTrigger>
+          )}
+          <span
+            ref={menuAnchor}
+            className="menu-anchor"
+            style={{ left: menuAt?.x ?? 0, top: menuAt?.y ?? 0 }}
+          />
+          <Popover
+            className="popover"
+            triggerRef={menuAnchor}
+            isOpen={menuAt !== null}
+            onOpenChange={(open) => {
+              if (!open) setMenuAt(null);
+            }}
+            placement="bottom start"
+            offset={2}
+          >
+            {actionsMenu(() => setMenuAt(null))}
+          </Popover>
         </div>
       </li>
     </>
