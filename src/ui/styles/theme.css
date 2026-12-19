@@ -16,6 +16,8 @@
   --surface: var(--bg);
   /* Behind an icon button or circle with keyboard focus; never a box. */
   --focus-fill: color-mix(in srgb, var(--ink) 14%, transparent);
+  /* Behind a hovered todo. */
+  --hover-tint: color-mix(in srgb, var(--ink) 4%, transparent);
   --danger: #a1301f;
 
   --font: 'Figtree Variable', 'Figtree', ui-sans-serif, sans-serif;

@@ -364,7 +364,8 @@ button {
   line-height: var(--line-height);
   padding: var(--row-padding) 0;
   overflow-wrap: anywhere;
-  cursor: text;
+  /* A todo is picked up by dragging; clicking it to edit shows the text cursor. */
+  cursor: grab;
   /* Pressing and moving to drag must not select the text. */
   user-select: none;
   -webkit-user-select: none;
@@ -463,6 +464,28 @@ button {
   height: 1px;
   background: var(--rule);
   pointer-events: none;
+}
+
+/* A faint tint behind a hovered todo's text, from where the line starts.
+   Not on the row being edited, nor on touch screens, which have no hover. */
+.todo::before {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: 0;
+  top: 0;
+  bottom: 1px;
+  border-radius: 2px;
+  background: var(--hover-tint);
+  opacity: 0;
+  transition: opacity var(--fade);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .todo:not([data-editing], [aria-hidden]):hover::before {
+    opacity: 1;
+  }
 }
 
 /* The checkbox shows on hover, with keyboard focus, and on the row being
