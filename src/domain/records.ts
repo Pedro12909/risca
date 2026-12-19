@@ -75,6 +75,8 @@ export interface Series extends SyncFields {
 export interface SettingValues {
   /** FR-70 */
   readonly theme: 'system' | 'light' | 'dark';
+  /** FR-76: how many days the week view shows at most on wide screens. */
+  readonly daysShown: DaysShown;
   /** FR-71: where rolled-over todos go in today. */
   readonly rolloverPosition: 'top' | 'bottom';
   /** FR-72: whether done todos stay in place or sink to the bottom. */
@@ -85,11 +87,15 @@ export interface SettingValues {
   readonly monthEnd: 'lastDay' | 'firstOfNext';
 }
 
+/** 1 to 7 days on screen (FR-76). */
+export type DaysShown = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
 export type SettingKey = keyof SettingValues;
 
 /** The value of every setting the user has not changed. */
 export const DEFAULT_SETTINGS: SettingValues = {
   theme: 'system',
+  daysShown: 5,
   rolloverPosition: 'top',
   completedPosition: 'stay',
   missedRecurring: 'rollOver',

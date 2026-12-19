@@ -775,6 +775,16 @@ button {
   display: block;
 }
 
+.radio-group[data-inline] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.radio-group[data-inline] > .group-label {
+  flex-basis: 100%;
+}
+
 .radio {
   display: flex;
   align-items: center;

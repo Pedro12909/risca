@@ -9,6 +9,7 @@ import {
   type CollisionDetection,
   type DragEndEvent,
   type DragMoveEvent,
+  type DragOverEvent,
 } from '@dnd-kit/core';
 import { createContext, useCallback, useContext } from 'react';
 import type { Item } from '../domain/columns';
@@ -70,7 +71,9 @@ export const collisionDetection: CollisionDetection = (args) => {
 };
 
 /** The pointer's current position, from where the drag started plus how far it moved. */
-export function pointerOf(event: DragMoveEvent | DragEndEvent): { x: number; y: number } | null {
+export function pointerOf(
+  event: DragMoveEvent | DragOverEvent | DragEndEvent,
+): { x: number; y: number } | null {
   const start = event.activatorEvent;
   let x: number | undefined;
   let y: number | undefined;

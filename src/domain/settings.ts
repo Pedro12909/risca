@@ -3,6 +3,7 @@ import { DEFAULT_SETTINGS, type Setting, type SettingKey, type SettingValues } f
 /** The values each setting allows, in the order a settings screen shows them. */
 export const SETTING_OPTIONS: { readonly [K in SettingKey]: readonly SettingValues[K][] } = {
   theme: ['system', 'light', 'dark'],
+  daysShown: [1, 2, 3, 4, 5, 6, 7],
   rolloverPosition: ['top', 'bottom'],
   completedPosition: ['stay', 'sink'],
   missedRecurring: ['rollOver', 'skip'],
@@ -43,6 +44,7 @@ export function resolveSettings(stored: readonly Setting[]): SettingValues {
   }
   return {
     theme: valueOf('theme'),
+    daysShown: valueOf('daysShown'),
     rolloverPosition: valueOf('rolloverPosition'),
     completedPosition: valueOf('completedPosition'),
     missedRecurring: valueOf('missedRecurring'),

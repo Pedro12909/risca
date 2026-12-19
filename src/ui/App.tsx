@@ -40,8 +40,12 @@ const PHONE_WIDTH = 640;
 /** Roughly the narrowest a day column can be before text gets cramped. */
 const MIN_COLUMN_WIDTH = 190;
 
-/** 7 days on wide screens (FR-1), fewer on narrower ones such as a phone in landscape (FR-62). */
-function daysForWidth(width: number): number {
+/**
+ * The most days that fit: all 7 on wide screens, fewer on narrower ones
+ * such as a phone in landscape (FR-62). The "Days shown" setting (FR-76)
+ * picks how many of those to show.
+ */
+function daysThatFit(width: number): number {
   if (width >= 1024) return 7;
   return Math.max(2, Math.min(7, Math.floor((width - 40) / MIN_COLUMN_WIDTH)));
 }
@@ -75,7 +79,10 @@ export function App({ planner, repository }: AppProps) {
   const today = useToday(planner, showError);
   const width = useWindowWidth();
   const isPhone = width < PHONE_WIDTH;
-  const dayCount = isPhone ? 1 : daysForWidth(width);
+  const settings: SettingValues =
+    useLiveQuery(() => repository.settings().then(resolveSettings), [repository]) ??
+    DEFAULT_SETTINGS;
+  const dayCount = isPhone ? 1 : Math.min(settings.daysShown, daysThatFit(width));
 
   // The left-most visible day (FR-2). By default it is yesterday, so today
   // is the second column; on a phone, which shows one day, it is today. It
@@ -86,9 +93,6 @@ export function App({ planner, repository }: AppProps) {
   const start = chosenStart ?? defaultStart;
 
   const days = useMemo(() => dayRange(start, dayCount), [start, dayCount]);
-  const settings: SettingValues =
-    useLiveQuery(() => repository.settings().then(resolveSettings), [repository]) ??
-    DEFAULT_SETTINGS;
   const dayColumns = useLiveQuery(
     () => loadDays(repository, days, today),
     [repository, days, today],

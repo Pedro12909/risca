@@ -53,7 +53,7 @@ v1 has seven feature areas: the week view, todos, lists, recurring todos, moving
 
 ### Week view
 
-- Wide screens show 7 day columns side by side. On launch the left-most column is yesterday, so today is the second column.
+- Wide screens show 5 day columns side by side by default, from 1 to 7 with a setting. On launch the left-most column is yesterday, so today is the second column.
 - Each column shows the date and weekday, with today visually highlighted.
 - The user moves the window 1 day or 7 days backward or forward, and can jump back to today.
 - Past days remain viewable indefinitely.
@@ -102,7 +102,7 @@ Every requirement below is in v1 unless marked otherwise.
 
 | ID | Requirement |
 | --- | --- |
-| FR-1 | On wide screens (landscape, roughly 1024 px and up) the app shows 7 consecutive day columns of equal width. |
+| FR-1 | On wide screens (landscape, roughly 1024 px and up) the app shows consecutive day columns of equal width: 5 by default, or the number set in FR-76. **Changed 19 December 2026** (was: always 7), so each todo has more room. |
 | FR-2 | On launch, and when the user presses T or the Today control, the left-most column is yesterday and today is the second column. On a portrait phone, which shows one day, that day is today. **Changed 16 December 2026** (was: the left-most column is today). |
 | FR-3 | On-screen buttons are the primary way to move the visible window back or forward by 1 day and by 7 days. Keyboard shortcuts are a secondary way: Left and right arrow keys move by 1 day; Shift + arrow moves by 7 days. |
 | FR-4 | Each column header shows the weekday name and the date, formatted by the device locale. Today is visually distinct. |
@@ -197,6 +197,7 @@ Shortcuts are inactive while typing in a todo. There is no keyboard selection or
 | FR-72 | Completed todos: Stay in place (default) or Sink to bottom. |
 | FR-73 | Missed recurring todos: Roll over until next occurrence (default) or Skip. |
 | FR-75 | Monthly repeats on a date a month lacks (29th–31st): Last day of the month (default) or First day of next month. |
+| FR-76 | Days shown: 1 to 7 (default 5). Narrower windows show fewer if they do not fit; portrait phones always show one (FR-60). Added 19 December 2026. |
 | FR-74 | Settings are stored locally with the data. |
 
 ### Data

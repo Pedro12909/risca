@@ -19,6 +19,12 @@ describe('resolveSettings', () => {
     ).toEqual({ ...DEFAULT_SETTINGS, theme: 'dark', rolloverPosition: 'bottom' });
   });
 
+  it('reads a number of days shown, and ignores one out of range (FR-76)', () => {
+    expect(resolveSettings([stored('daysShown', 7)]).daysShown).toBe(7);
+    expect(resolveSettings([stored('daysShown', 8)]).daysShown).toBe(DEFAULT_SETTINGS.daysShown);
+    expect(resolveSettings([stored('daysShown', '7')]).daysShown).toBe(DEFAULT_SETTINGS.daysShown);
+  });
+
   it('ignores a stored value the setting does not allow', () => {
     expect(resolveSettings([stored('theme', 'purple')])).toEqual(DEFAULT_SETTINGS);
   });

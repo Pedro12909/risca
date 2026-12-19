@@ -5,7 +5,9 @@ import {
   TouchSensor,
   useSensor,
   useSensors,
+  type DragEndEvent,
   type DragMoveEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
@@ -59,21 +61,30 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
     tick();
   };
 
+  /**
+   * Where the todo would land for this event. dnd-kit updates `over` one
+   * step after a move, so this also runs on `onDragOver` and on the drop
+   * itself, which always carry the latest `over`.
+   */
+  const targetOf = (event: DragMoveEvent | DragOverEvent | DragEndEvent): DropTarget | null => {
+    if (dragged === null) return null;
+    const pointer = pointerOf(event);
+    const over: unknown = event.over?.data.current;
+    if (!isDropData(over) || pointer === null || !canDrop(dragged, over.place)) return null;
+    if (over.kind === 'column') return { place: over.place, index: over.count };
+    const rect = event.over?.rect;
+    const below = rect !== undefined && pointer.y > rect.top + rect.height / 2;
+    return { place: over.place, index: over.index + (below ? 1 : 0) };
+  };
+
+  const onDragOver = (event: DragOverEvent) => {
+    setTarget(targetOf(event));
+  };
+
   const onDragMove = (event: DragMoveEvent) => {
     if (dragged === null) return;
+    setTarget(targetOf(event));
     const pointer = pointerOf(event);
-
-    // Where it would land.
-    const over: unknown = event.over?.data.current;
-    if (!isDropData(over) || pointer === null || !canDrop(dragged, over.place)) {
-      setTarget(null);
-    } else if (over.kind === 'column') {
-      setTarget({ place: over.place, index: over.count });
-    } else {
-      const rect = event.over?.rect;
-      const below = rect !== undefined && pointer.y > rect.top + rect.height / 2;
-      setTarget({ place: over.place, index: over.index + (below ? 1 : 0) });
-    }
 
     // Near the left or right edge of the window, step the days (FR-41).
     const side: -1 | 0 | 1 =
@@ -91,10 +102,10 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
     }
   };
 
-  const onDragEnd = () => {
+  const onDragEnd = (event: DragEndEvent) => {
     stopEdgeScroll();
     const current = dragged;
-    const drop = target;
+    const drop = targetOf(event);
     setDragged(null);
     setTarget(null);
     if (current === null) return;
@@ -121,6 +132,7 @@ export function DragLayer({ onEdge, children }: DragLayerProps) {
       collisionDetection={collisionDetection}
       onDragStart={onDragStart}
       onDragMove={onDragMove}
+      onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={onDragCancel}
     >

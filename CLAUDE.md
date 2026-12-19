@@ -23,7 +23,7 @@ When a decision changes, update these docs in the same pull request. A changed a
 
 ## Product rules to keep in mind
 
-- Week view: 7 days on desktop, yesterday is the left-most column and today the second (rolling window); a portrait phone shows today. Week starts Monday. Move 1 or 7 days; T jumps back to that default view.
+- Week view: 5 days on desktop by default (a setting picks 1 to 7), yesterday is the left-most column and today the second (rolling window); a portrait phone shows today. Week starts Monday. Move 1 or 7 days; T jumps back to that default view.
 - Todos: plain text, 1 to 140 characters, no notes or formatting. Done todos are struck through and stay in place.
 - Rollover: undone todos from past days move to the top of today. It runs on app open and on `visibilitychange` when the local date has changed; there is no midnight timer.
 - Lists: a collapsible shelf under the week, one flat row. Defaults: Someday, Groceries, Wishlist. Lists never roll over.

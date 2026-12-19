@@ -14,15 +14,15 @@ test.beforeEach(async ({ page }) => {
   await openApp(page);
 });
 
-test('shows 7 days from yesterday, navigation and default lists (FR-1, FR-2, FR-22)', async ({
+test('shows 5 days from yesterday, navigation and default lists (FR-1, FR-2, FR-22)', async ({
   page,
 }) => {
   const days = page.getByRole('main', { name: 'Week' }).getByRole('region');
-  await expect(days).toHaveCount(7);
+  await expect(days).toHaveCount(5);
   // Yesterday is the left-most column, today the second (FR-2).
   await expect(days.first()).toHaveAccessibleName('Tuesday, 15 December 2026');
   await expect(days.nth(1)).toHaveAccessibleName('Today, Wednesday, 16 December 2026');
-  await expect(days.last()).toHaveAccessibleName('Monday, 21 December 2026');
+  await expect(days.last()).toHaveAccessibleName('Saturday, 19 December 2026');
   for (const list of ['Someday', 'Groceries', 'Wishlist']) {
     await expect(page.getByRole('heading', { name: list })).toBeVisible();
   }
@@ -116,12 +116,12 @@ test('Enter shows the saved text at once, without a blink', async ({ page }) => 
 });
 
 test('Tab from the last visible day moves the window', async ({ page }) => {
-  await column(page, /Monday, 21 December/)
+  await column(page, /Saturday, 19 December/)
     .getByRole('button', { name: /^Add a todo to/ })
     .click();
   await page.keyboard.press('Tab');
   await expect(
-    page.getByRole('textbox', { name: /^Add a todo to Tuesday, 22 December/ }),
+    page.getByRole('textbox', { name: /^Add a todo to Sunday, 20 December/ }),
   ).toBeFocused();
 });
 
@@ -161,6 +161,8 @@ test('moves todos with the Move to menu and Move up (FR-42, NFR-31)', async ({ p
   await expectTodos(page, 'Groceries', ['Bravo']);
 
   await todoMenu(page, 'Alpha', 'Move to', 'Next week');
+  await page.getByRole('button', { name: 'Forward 1 day' }).click();
+  await page.getByRole('button', { name: 'Forward 1 day' }).click();
   await expectTodos(page, /Monday, 21 December/, ['Alpha']);
 });
 
@@ -177,6 +179,20 @@ test('drags a todo to another day (FR-40)', async ({ page }) => {
   await page.mouse.up();
 
   await expectTodos(page, /Friday, 18 December/, ['Drag me']);
+});
+
+test('a quick drag lands in the column under the pointer at the drop', async ({ page }) => {
+  await addTodo(page, /^Today/, 'Quick');
+  const source = await page.getByRole('button', { name: 'Quick', exact: true }).boundingBox();
+  const target = await column(page, /Saturday, 19 December/).boundingBox();
+  if (source === null || target === null) throw new Error('Nothing to drag');
+  await page.mouse.move(source.x + 10, source.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(source.x + 30, source.y + 20, { steps: 3 });
+  // Few steps, ending just inside the column: the last move is what counts.
+  await page.mouse.move(target.x + 30, target.y + 80, { steps: 3 });
+  await page.mouse.up();
+  await expectTodos(page, /Saturday, 19 December/, ['Quick']);
 });
 
 test('keyboard shortcuts: Space adds to today, arrows move the window, Ctrl+Z undoes (FR-3, FR-50)', async ({
@@ -225,7 +241,7 @@ test('makes a todo repeat every day (FR-30, FR-31)', async ({ page }) => {
   await chooseRadio(page, 'Every day');
   await page.getByRole('button', { name: 'Save' }).click();
 
-  for (const day of [/^Today/, /Thursday/, /Monday/]) {
+  for (const day of [/^Today/, /Thursday/, /Saturday/]) {
     await expectTodos(page, day, ['Stretch']);
     await expect(column(page, day).locator('.repeat-mark')).toHaveCount(1);
   }
@@ -285,6 +301,18 @@ test('a todo has no visible menu button; its actions open from the keyboard too'
   await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toHaveCount(0);
+});
+
+test('the number of days shown is a setting (FR-76)', async ({ page }) => {
+  const days = page.getByRole('main', { name: 'Week' }).getByRole('region');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await chooseRadio(page, '7');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(days).toHaveCount(7);
+  await expect(days.last()).toHaveAccessibleName('Monday, 21 December 2026');
+
+  await page.reload();
+  await expect(days).toHaveCount(7);
 });
 
 test('settings: dark theme and sinking done todos (FR-70, FR-72)', async ({ page }) => {

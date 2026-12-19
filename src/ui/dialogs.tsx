@@ -207,6 +207,9 @@ export function RepeatDialog({
 
 // Settings ------------------------------------------------------------------
 
+/** A number in the locale's digits, for the "Days shown" choices. */
+const count = (n: number) => () => new Intl.NumberFormat().format(n);
+
 const SETTING_LABELS: {
   readonly [K in SettingKey]: {
     title: () => string;
@@ -216,6 +219,18 @@ const SETTING_LABELS: {
   theme: {
     title: m.settings_theme,
     options: { system: m.theme_system, light: m.theme_light, dark: m.theme_dark },
+  },
+  daysShown: {
+    title: m.settings_days_shown,
+    options: {
+      1: count(1),
+      2: count(2),
+      3: count(3),
+      4: count(4),
+      5: count(5),
+      6: count(6),
+      7: count(7),
+    },
   },
   rolloverPosition: {
     title: m.settings_rollover,
@@ -237,6 +252,7 @@ const SETTING_LABELS: {
 
 const SETTING_ORDER: readonly SettingKey[] = [
   'theme',
+  'daysShown',
   'rolloverPosition',
   'completedPosition',
   'missedRecurring',
@@ -257,15 +273,18 @@ function SettingGroup<K extends SettingKey>({
   return (
     <RadioGroup
       className="radio-group"
-      value={value}
+      // Short numeric choices (days shown) sit in one row.
+      data-inline={options.every((option) => typeof option === 'number') || undefined}
+      // Radio values are strings; setting values may be numbers.
+      value={String(value)}
       onChange={(next) => {
-        const picked = options.find((option) => option === next);
+        const picked = options.find((option) => String(option) === next);
         if (picked !== undefined) onChange(settingKey, picked);
       }}
     >
       <Label className="group-label">{labels.title()}</Label>
       {options.map((option) => (
-        <Choice key={option} value={option}>
+        <Choice key={String(option)} value={String(option)}>
           {labels.options[option]()}
         </Choice>
       ))}
