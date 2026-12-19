@@ -23,7 +23,7 @@ When a decision changes, update these docs in the same pull request. A changed a
 
 ## Product rules to keep in mind
 
-- Week view: 7 days on desktop, today is the left-most column (rolling window). Week starts Monday. Move 1 or 7 days; T jumps to today.
+- Week view: 7 days on desktop, yesterday is the left-most column and today the second (rolling window); a portrait phone shows today. Week starts Monday. Move 1 or 7 days; T jumps back to that default view.
 - Todos: plain text, 1 to 140 characters, no notes or formatting. Done todos are struck through and stay in place.
 - Rollover: undone todos from past days move to the top of today. It runs on app open and on `visibilitychange` when the local date has changed; there is no midnight timer.
 - Lists: a collapsible shelf under the week, one flat row. Defaults: Someday, Groceries, Wishlist. Lists never roll over.
@@ -63,7 +63,9 @@ Layering: UI dispatches operations and renders live queries; the domain layer is
 
 ## Repository state
 
-Vite + React 19 scaffold with strict TypeScript, Vitest, oxlint, Prettier and a CI workflow. Code goes in `src/domain`, `src/storage`, `src/platform` (browser API adapters, passed into the domain) and `src/ui`; oxlint enforces the layering imports (`.oxlintrc.json`). Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` (CI runs the same).
+v1 is built: the domain (`src/domain`: dates, ids, order keys, HLC, operations with undo, recurrence, rollover, the `Planner`), Dexie storage (`src/storage`), browser adapters (`src/platform`) and the React UI (`src/ui`). UI strings are in `messages/en.json`, compiled by Paraglide into `src/paraglide` (generated, not committed; `npm run i18n`, which the other scripts run first). oxlint enforces the layering imports (`.oxlintrc.json`).
+
+Before opening a pull request run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`; CI runs the same plus `npm run test:e2e` (Playwright on Chromium, Firefox and WebKit, with axe-core).
 
 ## License
 
