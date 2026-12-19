@@ -59,17 +59,28 @@ test('adds, edits, completes and deletes a todo, and keeps it after a reload (FR
   await expectTodos(page, /^Today/, ['Buy oat milk', 'Call mum']);
 });
 
-test('clicking an empty ruled row starts a todo on the first free row (FR-12)', async ({
+test('the first empty row starts a todo; the rows below it do nothing (FR-12)', async ({
   page,
 }) => {
-  await column(page, /Friday/)
-    .locator('.empty-row')
-    .nth(5)
-    .click();
-  await page.keyboard.type('From an empty row');
+  const friday = column(page, /Friday/);
+  await friday.locator('.empty-row').nth(5).click();
+  await expect(page.getByRole('textbox')).toHaveCount(0);
+
+  await friday.locator('.empty-row').first().click();
+  await page.keyboard.type('From the first empty row');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expectTodos(page, /Friday/, ['From an empty row']);
+  await expectTodos(page, /Friday/, ['From the first empty row']);
+});
+
+test('cursors: grab on a todo, text on the next row, arrow below', async ({ page }) => {
+  await addTodo(page, /^Today/, 'Grab me');
+  const today = column(page, /^Today/);
+  const cursorOf = (locator: ReturnType<typeof page.locator>) =>
+    locator.evaluate((element) => getComputedStyle(element).cursor);
+  expect(await cursorOf(today.getByRole('button', { name: 'Grab me', exact: true }))).toBe('grab');
+  expect(await cursorOf(today.locator('.empty-row').first())).toBe('text');
+  expect(await cursorOf(today.locator('.empty-row').nth(3))).toBe('default');
 });
 
 test('Enter moves down a row and Tab moves to the next day', async ({ page }) => {

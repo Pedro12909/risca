@@ -364,8 +364,8 @@ button {
   line-height: var(--line-height);
   padding: var(--row-padding) 0;
   overflow-wrap: anywhere;
-  /* A todo is picked up by dragging; clicking it to edit shows the text cursor. */
-  cursor: grab;
+  /* A todo is picked up by dragging; the text cursor appears only in edit mode. */
+  cursor: inherit;
   /* Pressing and moving to drag must not select the text. */
   user-select: none;
   -webkit-user-select: none;
@@ -510,7 +510,25 @@ button {
   align-items: center;
   width: 100%;
   height: var(--row-height);
+}
+
+/* Cursors say what a row does: a todo is dragged (grab), the first empty
+   row after the todos is where a new one is typed (text), and the other
+   empty rows do nothing (the normal arrow). */
+.todo {
+  cursor: grab;
+}
+
+.todo[data-editing] {
+  cursor: auto;
+}
+
+.add-row {
   cursor: text;
+}
+
+.empty-row:not(.add-row) {
+  cursor: default;
 }
 
 /* A dimmed circle marks the row being typed in, and the empty row that has
