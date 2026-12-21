@@ -512,9 +512,10 @@ button {
   height: var(--row-height);
 }
 
-/* Cursors say what a row does: a todo is dragged (grab), the first empty
-   row after the todos is where a new one is typed (text), and the other
-   empty rows do nothing (the normal arrow). */
+/* Cursors: a todo is dragged (grab), the first empty row after the todos
+   is where a new one is typed (text), and the other empty rows show the
+   normal arrow, though clicking them still starts a todo on that first
+   free row. */
 .todo {
   cursor: grab;
 }

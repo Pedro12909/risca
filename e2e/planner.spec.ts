@@ -59,18 +59,15 @@ test('adds, edits, completes and deletes a todo, and keeps it after a reload (FR
   await expectTodos(page, /^Today/, ['Buy oat milk', 'Call mum']);
 });
 
-test('the first empty row starts a todo; the rows below it do nothing (FR-12)', async ({
-  page,
-}) => {
-  const friday = column(page, /Friday/);
-  await friday.locator('.empty-row').nth(5).click();
-  await expect(page.getByRole('textbox')).toHaveCount(0);
-
-  await friday.locator('.empty-row').first().click();
-  await page.keyboard.type('From the first empty row');
+test('clicking any empty row starts a todo on the first free row (FR-12)', async ({ page }) => {
+  await column(page, /Friday/)
+    .locator('.empty-row')
+    .nth(5)
+    .click();
+  await page.keyboard.type('From an empty row');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expectTodos(page, /Friday/, ['From the first empty row']);
+  await expectTodos(page, /Friday/, ['From an empty row']);
 });
 
 test('cursors: grab on a todo, text on the next row, arrow below', async ({ page }) => {

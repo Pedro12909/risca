@@ -137,8 +137,8 @@ export function TodoColumn({ place, items, name }: TodoColumnProps) {
             </span>
           </button>
         ) : (
-          // The other empty rows are only lines on the page; they do nothing.
-          <div key={row} className="empty-row" aria-hidden="true" />
+          // Clicking any other empty row also starts a todo on the first free row.
+          <div key={row} className="empty-row" aria-hidden="true" onClick={startAdding} />
         ),
       )}
     </div>
