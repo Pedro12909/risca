@@ -1,0 +1,49 @@
+/* Theme tokens for the "Margin" direction (docs/design.md, ADR-011).
+   Light is the default; dark follows the system unless the user picked a
+   theme, which sets data-theme on <html> (FR-70, NFR-43). */
+
+:root {
+  color-scheme: light;
+  --bg: #f7f6f3;
+  --ink: #1c1b19;
+  --mute: #6b6862; /* darker than the mockup's #77746E so small text passes AA (4.5:1) on --soft */
+  --soft: #edebe6;
+  --faint: #b9b6af;
+  /* The notebook lines under each row: translucent ink, so they look the
+     same on the page and on the lists shelf. Decoration only. */
+  --rule: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* The background behind todo rows; the lists shelf sets its own. */
+  --surface: var(--bg);
+  /* Behind an icon button or circle with keyboard focus; never a box. */
+  --focus-fill: color-mix(in srgb, var(--ink) 14%, transparent);
+  --danger: #a1301f;
+
+  --font: 'Figtree Variable', 'Figtree', ui-sans-serif, sans-serif;
+  --radius: 4px;
+  /* How fast the checkbox, menu button and focus marks fade in and out. */
+  --fade: 0.3s ease;
+  --gap: 28px;
+  --side: 40px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #151514;
+    --ink: #ece9e3;
+    --mute: #8f8b85;
+    --soft: #242321;
+    --faint: #4a4844;
+    --danger: #ef8a78;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #151514;
+  --ink: #ece9e3;
+  --mute: #8f8b85;
+  --soft: #242321;
+  --faint: #4a4844;
+  --danger: #ef8a78;
+}

@@ -53,7 +53,7 @@ v1 has seven feature areas: the week view, todos, lists, recurring todos, moving
 
 ### Week view
 
-- Wide screens show 7 day columns side by side. The left-most column is always today on launch.
+- Wide screens show 5 day columns side by side by default, from 1 to 7 with a setting. On launch the left-most column is yesterday, so today is the second column.
 - Each column shows the date and weekday, with today visually highlighted.
 - The user moves the window 1 day or 7 days backward or forward, and can jump back to today.
 - Past days remain viewable indefinitely.
@@ -102,8 +102,8 @@ Every requirement below is in v1 unless marked otherwise.
 
 | ID | Requirement |
 | --- | --- |
-| FR-1 | On wide screens (landscape, roughly 1024 px and up) the app shows 7 consecutive day columns of equal width. |
-| FR-2 | On launch, and when the user presses T or the Today control, the left-most column is today. |
+| FR-1 | On wide screens (landscape, roughly 1024 px and up) the app shows consecutive day columns of equal width: 5 by default, or the number set in FR-76. **Changed 19 December 2026** (was: always 7), so each todo has more room. |
+| FR-2 | On launch, and when the user presses T or the Today control, the left-most column is yesterday and today is the second column. On a portrait phone, which shows one day, that day is today. **Changed 16 December 2026** (was: the left-most column is today). |
 | FR-3 | On-screen buttons are the primary way to move the visible window back or forward by 1 day and by 7 days. Keyboard shortcuts are a secondary way: Left and right arrow keys move by 1 day; Shift + arrow moves by 7 days. |
 | FR-4 | Each column header shows the weekday name and the date, formatted by the device locale. Today is visually distinct. |
 | FR-5 | Weeks are considered to start on Monday wherever a week boundary matters (e.g. "Next week" in the Move to menu). Every day is styled the same; weekends get no special treatment. |
@@ -132,7 +132,7 @@ Every requirement below is in v1 unless marked otherwise.
 | FR-21 | The shelf can be collapsed and expanded; its state is remembered. It is not resizable. |
 | FR-22 | First launch creates three lists, in order: Someday, Groceries, Wishlist. |
 | FR-23 | A "New list" control at the end of the row creates a list and puts its title in edit mode. |
-| FR-24 | Lists can be renamed inline, reordered by drag (and via a menu for keyboard and touch users), and deleted. Deleting a list deletes its todos, with undo. There is no limit on the number of lists. |
+| FR-24 | Lists can be renamed inline, reordered with their menu (Move left, Move right), and deleted. **Changed 16 December 2026:** lists are not draggable (was: reordered by drag and via a menu). Deleting a list deletes its todos, with undo. There is no limit on the number of lists. |
 | FR-25 | Todos in lists support everything in FR-10 to FR-15. |
 | FR-26 | Later (not v1): grouping lists into tabs. |
 
@@ -197,6 +197,7 @@ Shortcuts are inactive while typing in a todo. There is no keyboard selection or
 | FR-72 | Completed todos: Stay in place (default) or Sink to bottom. |
 | FR-73 | Missed recurring todos: Roll over until next occurrence (default) or Skip. |
 | FR-75 | Monthly repeats on a date a month lacks (29th–31st): Last day of the month (default) or First day of next month. |
+| FR-76 | Days shown: 1 to 7 (default 5). Narrower windows show fewer if they do not fit; portrait phones always show one (FR-60). Added 19 December 2026. |
 | FR-74 | Settings are stored locally with the data. |
 
 ### Data
@@ -253,7 +254,7 @@ The app must be offline-first, fast with years of data, accessible to WCAG 2.2 A
 | ID | Requirement |
 | --- | --- |
 | NFR-40 | Minimal and text-first: lots of whitespace, thin dividers, one accent colour, no icons where text is clearer. |
-| NFR-41 | Its own identity: must not reuse the name, logo, colours, typefaces or distinctive visual style of any existing planner. |
+| NFR-41 | Its own identity: must not reuse the name, logo, colours, typefaces or distinctive visual style of any existing planner. **Decision (16 December 2026):** ruled notebook rows are used anyway, by the maintainer's choice; the rest of the look (ink on paper, Figtree, no accent colour, today circle) keeps Risca distinct. |
 | NFR-42 | Typeface: an open-licence font that is not a common default (avoid Inter, Roboto, system UI). **Decision:** Figtree for everything (chosen); Atkinson Hyperlegible Next as a fallback if legibility testing calls for it. Self-hosted so it works offline. |
 | NFR-43 | Light and dark themes follow the system setting, with a manual override (FR-70). |
 

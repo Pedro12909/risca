@@ -1,6 +1,7 @@
 import type { Id } from '../ids';
 import type { LocalDate } from '../localDate';
 import type { List, Series, Setting, SettingKey, Todo } from '../records';
+import type { ChangeLogEntry } from '../operations';
 import type { Changes, Meta, Repository } from '../repository';
 
 /**
@@ -14,6 +15,7 @@ export class MemoryRepository implements Repository {
   private readonly seriesStore = new Map<Id, Series>();
   private readonly settingStore = new Map<SettingKey, Setting>();
   private metaStore: Meta = {};
+  private readonly changeLogStore: ChangeLogEntry[] = [];
 
   todosOnDays(from: LocalDate, to: LocalDate): Promise<Todo[]> {
     return this.liveTodos(
@@ -59,6 +61,14 @@ export class MemoryRepository implements Repository {
     return Promise.resolve(copy(this.seriesStore.get(id)));
   }
 
+  getSetting(key: SettingKey): Promise<Setting | undefined> {
+    return Promise.resolve(copy(this.settingStore.get(key)));
+  }
+
+  changeLog(): Promise<ChangeLogEntry[]> {
+    return Promise.resolve(structuredClone(this.changeLogStore));
+  }
+
   meta(): Promise<Meta> {
     return Promise.resolve(structuredClone(this.metaStore));
   }
@@ -73,6 +83,7 @@ export class MemoryRepository implements Repository {
     for (const series of copied.series ?? []) this.seriesStore.set(series.id, series);
     for (const setting of copied.settings ?? []) this.settingStore.set(setting.id, setting);
     if (copied.meta !== undefined) this.metaStore = { ...this.metaStore, ...copied.meta };
+    this.changeLogStore.push(...(copied.changeLog ?? []));
     return Promise.resolve();
   }
 

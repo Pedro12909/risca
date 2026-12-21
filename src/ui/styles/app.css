@@ -1,0 +1,1065 @@
+/* Layout and components (docs/design.md). Plain CSS with the tokens from
+   theme.css; no ruled rows, borders or cards. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Focus never shows a box (docs/design.md). Keyboard focus is still
+   visible, as WCAG 2.4.7 requires (NFR-30), but with marks that are not
+   outlines: text buttons get an ink underline, icon buttons a soft fill,
+   circles a soft halo. Text fields show only the text cursor. */
+:focus,
+:focus-visible,
+[data-focus-visible] {
+  outline: none;
+}
+
+.list-name:focus-visible,
+.shelf-toggle:focus-visible,
+.pill-button[data-focus-visible],
+.text-button[data-focus-visible],
+.pill[data-focus-visible],
+.tab[data-focus-visible],
+.weekday-pick[data-focus-visible],
+.toast button[data-focus-visible] {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.round-button[data-focus-visible],
+.todo-menu-button[data-focus-visible] {
+  background: var(--focus-fill);
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* App frame ------------------------------------------------------------- */
+
+.app {
+  /* Todo rows (docs/design.md): 15 px text at 1.45 with 5 px padding each
+     side, plus the 1 px rule. The checkbox sits in a gutter left of the
+     rule, so the line starts where the text starts. */
+  --text-size: 15px;
+  --line-height: 1.45;
+  --row-padding: 5px;
+  --row-height: 33px;
+  --check-height: 32px;
+  --gutter: 32px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px var(--side) 12px;
+}
+
+.wordmark {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 0;
+}
+
+.month {
+  color: var(--mute);
+  font-weight: 500;
+  margin: 0 8px 0 4px;
+  white-space: nowrap;
+  display: grid;
+  /* Same-width digits, so 2026 and 2027 take the same space. */
+  font-variant-numeric: tabular-nums;
+}
+
+.month > span {
+  grid-area: 1 / 1;
+}
+
+.month > span:not([data-current]) {
+  visibility: hidden;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.round-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.round-button:hover,
+.pill-button:hover {
+  background: var(--soft);
+}
+
+.round-button[data-disabled],
+.round-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pill-button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+/* Week ------------------------------------------------------------------ */
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
+  gap: var(--gap);
+  padding: 8px var(--side) 32px;
+  flex: 1;
+  align-items: start;
+}
+
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.day-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  font-size: inherit;
+  font-weight: inherit;
+  min-height: 46px;
+}
+
+.date-number {
+  font-size: 22px;
+  font-weight: 600;
+  min-width: 46px;
+  height: 46px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-header[data-today] .date-number {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.weekday {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.todos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.column-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Where a dragged todo will land (FR-40). */
+.drop-line {
+  height: 2px;
+  margin: -1px 0 -1px var(--gutter);
+  background: var(--ink);
+  border-radius: 1px;
+  list-style: none;
+}
+
+.drag-overlay {
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 22%, transparent);
+  transform: rotate(-1.5deg) scale(1.02);
+  max-width: 260px;
+  cursor: grabbing;
+}
+
+/* Todo row --------------------------------------------------------------- */
+
+.todo {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: var(--radius);
+  touch-action: pan-y;
+}
+
+.todo[data-dragging] {
+  opacity: 0.4;
+}
+
+.todo-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* While a row is swiped, its content covers the action label under it, so
+   it needs the colour of the surface behind it (page or lists shelf). */
+.todo[data-swiping] .todo-content {
+  background: var(--surface);
+}
+
+.todo[data-swiping] {
+  overflow: hidden;
+}
+
+/* The action under a swiped todo (FR-43): its label, and its colour once
+   the swipe has gone far enough to act. */
+.swipe-under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.swipe-under[data-side='tomorrow'] {
+  justify-content: flex-end;
+}
+
+.swipe-under[data-ready] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.todo-check {
+  flex: none;
+  width: 24px;
+  height: var(--check-height);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.todo-check .box {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--mute);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.todo-check[data-selected] .box {
+  background: var(--mute);
+  border-color: var(--mute);
+}
+
+.todo-check[data-selected] .box::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.todo-check[data-focus-visible] .box,
+.radio[data-focus-visible] .dot {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--focus-fill);
+}
+
+.todo-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--text-size);
+  line-height: var(--line-height);
+  padding: var(--row-padding) 0;
+  overflow-wrap: anywhere;
+  /* A todo is picked up by dragging; the text cursor appears only in edit mode. */
+  cursor: inherit;
+  /* Pressing and moving to drag must not select the text. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.todo[data-done] .todo-text {
+  color: var(--mute);
+  text-decoration: line-through;
+}
+
+.repeat-mark {
+  color: var(--mute);
+  margin-left: 6px;
+  font-size: 13px;
+  vertical-align: 1px;
+}
+
+.todo-menu-button {
+  flex: none;
+  width: 28px;
+  height: var(--check-height);
+  border-radius: var(--radius);
+  color: var(--mute);
+  opacity: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity var(--fade);
+}
+
+.todo:hover .todo-menu-button,
+.todo:focus-within .todo-menu-button,
+.todo-menu-button[data-pressed],
+.todo-menu-button[aria-expanded='true'] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .todo-menu-button {
+    opacity: 1;
+  }
+}
+
+.todo-input {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.todo-input input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: var(--row-padding) 0;
+  font-size: var(--text-size);
+  line-height: var(--line-height);
+  border-radius: var(--radius);
+}
+
+/* The text cursor shows where you are typing; no box around the field. */
+.todo-input input:focus,
+.todo-input input:focus-visible {
+  outline: none;
+}
+
+.counter {
+  font-size: 12px;
+  color: var(--mute);
+  text-align: right;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.todo-row-input {
+  display: flex;
+  gap: 8px;
+}
+
+/* Ruled rows, like a notebook page: a thin line under every row, filled
+   or empty. It starts after the checkbox gutter (docs/design.md). */
+.todo,
+.todo-row-input,
+.empty-row {
+  position: relative;
+  padding-bottom: 1px;
+}
+
+.todo::after,
+.todo-row-input::after,
+.empty-row::after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--rule);
+  pointer-events: none;
+}
+
+/* Hovering a todo eases its text a little to the right: it can be picked
+   up. Not on the row being edited, nor on touch screens. */
+.todo-text {
+  transition: transform var(--fade);
+}
+
+@media (hover: hover) {
+  .todo:not([data-editing], [aria-hidden]):hover .todo-text {
+    transform: translateX(3px);
+  }
+}
+
+/* The point a right-click menu opens from. */
+.menu-anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* The checkbox shows on hover, with keyboard focus, and on the row being
+   typed in. Touch screens have no hover, so there it always shows. */
+.todo .todo-check {
+  opacity: 0;
+  transition: opacity var(--fade);
+}
+
+.todo:hover .todo-check,
+.todo .todo-check[data-focus-visible],
+.todo .todo-check[data-dim] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .todo .todo-check {
+    opacity: 1;
+  }
+}
+
+.empty-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--row-height);
+}
+
+/* Cursors: a todo is dragged (grab), the first empty row after the todos
+   is where a new one is typed (text), and the other empty rows show the
+   normal arrow, though clicking them still starts a todo on that first
+   free row. */
+.todo {
+  cursor: grab;
+}
+
+.todo[data-editing] {
+  cursor: auto;
+}
+
+.add-row {
+  cursor: text;
+}
+
+.empty-row:not(.add-row) {
+  cursor: default;
+}
+
+/* A dimmed circle marks the row being typed in, and the empty row that has
+   keyboard focus (docs/design.md). */
+.todo-check[data-dim] .box {
+  opacity: 0.45;
+  animation: dim-in var(--fade) both;
+}
+
+@keyframes dim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Keyboard focus on a todo's text: an underline that fades in. It sits on
+   the label, so it never clashes with a done todo's strike-through. */
+.todo-label {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--fade);
+}
+
+.todo-text:focus-visible .todo-label {
+  text-decoration-color: currentColor;
+}
+
+.add-row .todo-check {
+  visibility: hidden;
+}
+
+.add-row:focus-visible .todo-check {
+  visibility: visible;
+}
+
+.todo-row-input {
+  align-items: flex-start;
+}
+
+/* Lists shelf ------------------------------------------------------------ */
+
+.shelf {
+  --surface: var(--soft);
+  background: var(--soft);
+  padding: 16px var(--side) 28px;
+}
+
+.shelf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.shelf-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  padding: 8px 12px 8px 0;
+  border-radius: var(--radius);
+}
+
+.shelf-toggle .icon {
+  transition: transform 0.15s;
+}
+
+.shelf-toggle[aria-expanded='false'] .icon {
+  transform: rotate(-90deg);
+}
+
+.shelf-lists {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--days, 7) - 1) * var(--gap)) / var(--days, 7));
+  gap: var(--gap);
+  overflow-x: auto;
+  align-items: start;
+  padding-bottom: 4px;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  margin-bottom: 4px;
+}
+
+.list-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+  cursor: text;
+  margin: 0;
+}
+
+.list-heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+}
+
+.list-name {
+  width: 100%;
+}
+
+.list-name-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-name-input-wrap input {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  border-radius: var(--radius);
+}
+
+.list-name-input-wrap input:focus,
+.list-name-input-wrap input:focus-visible {
+  outline: none;
+}
+
+.list-header .todo-menu-button {
+  opacity: 1;
+}
+
+/* Menus, dialogs, toast --------------------------------------------------- */
+
+.popover {
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 8px 24px color-mix(in srgb, var(--ink) 16%, transparent);
+  min-width: 180px;
+  padding: 4px;
+  outline: none;
+}
+
+.menu {
+  outline: none;
+  max-height: inherit;
+  overflow: auto;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  cursor: default;
+  outline: none;
+  min-height: 36px;
+}
+
+.menu-item[data-focused] {
+  background: var(--soft);
+}
+
+.menu-item[data-disabled] {
+  color: var(--mute);
+}
+
+.menu-item[data-danger] {
+  color: var(--danger);
+}
+
+.menu-separator {
+  height: 1px;
+  background: var(--soft);
+  margin: 4px 0;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, #000 35%, transparent);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.modal {
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 12px;
+  max-width: 440px;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  outline: none;
+}
+
+.dialog {
+  padding: 24px;
+  outline: none;
+}
+
+.dialog h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.text-button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+
+.text-button:hover {
+  background: var(--soft);
+}
+
+.text-button[data-primary] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 20px;
+}
+
+.radio-group > [slot='label'],
+.group-label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.radio-group[data-inline] {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.radio-group[data-inline] > .group-label {
+  flex-basis: 100%;
+}
+
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.radio .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mute);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.radio[data-selected] .dot::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.weekday-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px 28px;
+}
+
+.weekday-pick {
+  min-width: 44px;
+  height: 36px;
+  border-radius: 18px;
+  padding: 0 10px;
+  background: var(--soft);
+  font-weight: 500;
+}
+
+.weekday-pick[data-selected] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.note {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.shortcuts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.shortcuts dt {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+kbd {
+  font-family: inherit;
+  background: var(--soft);
+  border-radius: var(--radius);
+  padding: 1px 6px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 24px;
+  padding: 6px 6px 6px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 30;
+  max-width: calc(100vw - 32px);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
+}
+
+.toast-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast button {
+  color: var(--bg);
+  font-weight: 600;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+}
+
+.toast button:hover {
+  background: color-mix(in srgb, var(--bg) 15%, transparent);
+}
+
+.update-toast {
+  bottom: 80px;
+}
+
+.fatal {
+  max-width: 480px;
+  margin: 20vh auto;
+  padding: 24px;
+}
+
+/* Phone layout (FR-60, FR-61, docs/design.md) ---------------------------- */
+
+.phone {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  --side: 20px;
+  /* 16 px text at 1.4, 11 px padding each side, 1 px rule; 44 px targets. */
+  --text-size: 16px;
+  --line-height: 1.4;
+  --row-padding: 11px;
+  --row-height: 46px;
+  --check-height: 45px;
+  --gutter: 52px;
+}
+
+.phone .todo-check,
+.phone .todo-menu-button {
+  width: 44px;
+}
+
+.phone-day,
+.phone-lists {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--side) 16px;
+  touch-action: pan-y;
+}
+
+.phone-day-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.phone-day-header .date-number {
+  font-size: 26px;
+  min-width: 56px;
+  height: 56px;
+}
+
+.phone-day-header .date-number[data-today] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.phone-weekday {
+  flex: 1;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-relative {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.phone-nav {
+  width: 44px;
+  height: 44px;
+}
+
+.swipe-hint {
+  color: var(--mute);
+  font-size: 14px;
+  text-align: center;
+  margin: 24px 0 0;
+}
+
+.phone-lists-title {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.pill {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--soft);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.pill[data-selected] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.tab-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  background: var(--soft);
+  height: 64px;
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: content-box;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.tab[data-selected] {
+  color: var(--ink);
+}
+
+@media (max-width: 639px) {
+  .header {
+    padding: 14px 20px 6px;
+  }
+
+  .wordmark {
+    font-size: 20px;
+  }
+}
